@@ -26,3 +26,5 @@ Extract the ZIP. If it contains SKILL.md directly at the top level, put the extr
 [Download and documentation](https://shiko-works.luutanloc39s.chatgpt.site/free/) · [Field notes and examples](https://shiko-works.luutanloc39s.chatgpt.site/journal/). Open an issue with a minimal synthetic example if you find a bug. Do not paste passwords, tokens, private data or private media.
 
 The tools are free and MIT-licensed (bundled fonts retain their OFL license); support is entirely optional at [Shiko Works](https://shiko-works.luutanloc39s.chatgpt.site/support/).
+
+Related directory: [ToolIndex](https://toolindex.org/) — an index of agent tools and skills.
