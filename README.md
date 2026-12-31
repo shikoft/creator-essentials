@@ -15,6 +15,10 @@ Ten free, independently runnable local tools and agent skills from Shiko Works. 
 | [Ledger Lens](ledger-lens/) | Attribute exact CSV reconciliation discrepancies without guessing duplicate matches. | 14 CLI tests · [Web edition](ledger-lens/web/) |
 | [Import Gate](import-gate/) | Preflight CSV imports against schema, keys and formula-risk rules. | 16 CLI tests |
 
+## Standalone browser tools
+
+- [Bảng Tiến Độ / Progress Board](progress-board/): project task schedule, Gantt view and planned team workload with local CSV import/export. [Try it in your browser](https://shiko-works.luutanloc39s.chatgpt.site/tools/progress-board/). No account required; data stays in that browser, not synced between devices.
+
 ## Install
 Extract the published archive (ZIP or TAR.GZ). If it contains SKILL.md directly at the top level, put the extracted contents in a folder with the skill slug; if it already contains a named folder, retain that folder. Copy the entire folder of the skill you need into your agent's documented skill directory (not only SKILL.md). For Claude Code, use .claude/skills/; for Antigravity, see its current official skill documentation. Read each README for dependencies, CLI commands and limitations. Tests are offline; automated discovery inside individual agent runtimes is not claimed.
 
