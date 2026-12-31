@@ -10,4 +10,6 @@ Run against the actual generated index (not a mockup). No live data or network u
 7. Mobile 390px, tablet 768px, desktop 1440px: no body horizontal scroll; detail table owns its horizontal scroll. Check readable Vietnamese accents, buttons and focus. Reset hides result and disables run.
 8. For large sample, 65 review groups should paginate 25/25/15. No 65-row rendering in first page. Full JSON still includes every group.
 
+9. In browser dev tools, load Be Vietnam Pro 400/600/700 with actual Vietnamese text (e.g. “Đối soát – số tiền chính xác – tiếng Việt”) and confirm all three font faces are loaded from embedded data URIs. Heading computed family begins Be Vietnam Pro and letter-spacing is 0px; no Georgia/remote font requests. Check diacritic rendering at each viewport independently.
+
 Only claim checks verified against actual browser. Automated tests/browser.test.cjs implements the same sequence.

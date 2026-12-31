@@ -9,10 +9,6 @@ Extract the ZIP and open `index.html` in a modern browser. There is no server, b
 
 The sample contains seven groups: 2 matched and 5 requiring review. Total A=725.00; B=550.00; gap A−B=175.00. Gap contributors are +100 duplicate ambiguity, +90 left-only, +5 amount mismatch, −20 right-only and 0 date mismatch. This is a synthetic demonstration, not a customer data set.
 
-**Hosted version:** https://shiko-works.luutanloc39s.chatgpt.site/tools/ledger-lens/
-
-The hosted build was verified in Chromium using the included synthetic demo, two local CSV selections, duplicate group filtering and detail expansion, invalid decimal-scale rejection and reset of stale output, and downloaded JSON equal to the Python example. The original automated browser test script was not executed.
-
 ## User workflow
 
 1. Choose two exports from **distinct data sources** with a shared transaction reference, same currency and sign convention.
@@ -25,11 +21,11 @@ The hosted build was verified in Chromium using the included synthetic demo, two
 
 ## Implementation and integration
 
-- `index.html` is the built, self-contained document. Copy as-is to a dedicated static route; for a private local preview open directly from disk. It has a Content-Security-Policy meta tag permitting only SHA-256-hash-approved inline script/style and denying network connections.
-- `src/shell.html`, `src/style.css`, `src/ledger-core.js`, `src/app.js` contain readable source. **Do not** hand-edit generated scripts/styles in `index.html` without rebuilding or their hashes will stop script/style execution.
+- `index.html` is the built, self-contained document. Copy as-is to a dedicated static route; for a private local preview open directly from disk. It has a Content-Security-Policy meta tag permitting only SHA-256-hash-approved inline script/style, data-URI fonts, and denying network connections.
+- `src/shell.html`, `src/style.css`, `src/ledger-core.js`, `src/app.js` contain readable source. The three local Be Vietnam Pro WOFF binaries and SIL OFL 1.1 license are in `src/fonts/`; the build embeds only these fonts as data URIs. **Do not** hand-edit generated scripts/styles in `index.html` without rebuilding or their hashes will stop script/style execution.
 - Run `python build.py` to deterministically regenerate `index.html`. Only the build/test developer needs Python/Node.
-- For embedding in existing Site, use a separately loaded route rather than splicing code into an unrelated page; preserve the page's CSP and don't introduce analytics or external dependencies. A site-level CSP may be more restrictive. Verify actual generated live/preview document independently.
-- The bundled source uses `File.arrayBuffer`, fatal UTF-8 decoding, text-only DOM rendering, BigInt, Intl, Blob download. No network APIs, localStorage, service worker, tracking or third-party fonts. Browser extensions and operating systems may still access user files, and reports include amounts/record counts, so protect the device and output. The CSP is not a security certification.
+- For embedding in existing Site, use a separately loaded route rather than splicing code into an unrelated page; preserve the page's CSP and don't introduce analytics or external dependencies. The site-version navigation links point to relative Site routes; direct local-file use of the reconciliation tool is offline, but those optional navigation links require the hosting Site. A site-level CSP may be more restrictive. Verify actual generated live/preview document independently.
+- The bundled source uses `File.arrayBuffer`, fatal UTF-8 decoding, text-only DOM rendering, BigInt, Intl, Blob download. No network APIs, localStorage, service worker, tracking or remote font requests. Be Vietnam Pro is bundled under SIL OFL 1.1 (license in `src/fonts/BeVietnamPro-OFL.txt`), with system-font fallback. Browser extensions and operating systems may still access user files, and reports include amounts/record counts, so protect the device and output. The CSP is not a security certification.
 
 ## Supported inputs and limits
 

@@ -13,6 +13,20 @@ const {chromium}=require("playwright");
   const waitText=(sel,text)=>page.locator(sel).waitFor().then(()=>page.waitForFunction(([sel,text])=>document.querySelector(sel)?.textContent.includes(text),[sel,text]));
   try{
     await page.goto(pathToFileURL(path.join(site,"index.html")).href);
+    // Force all three bundled faces to resolve on actual Vietnamese text.
+    const fonts=await page.evaluate(async()=>{
+      const sample="Đối soát – số tiền chính xác – tiếng Việt";
+      const weights=[400,600,700];
+      const loaded=await Promise.all(weights.map(w=>document.fonts.load(w+" 24px 'Be Vietnam Pro'",sample)));
+      await document.fonts.ready;
+      return {loaded:loaded.map((faces,i)=>faces.some(f=>f.status==="loaded"&&Number(f.weight)===weights[i])),
+              root:getComputedStyle(document.documentElement).fontFamily,
+              heading:getComputedStyle(document.querySelector("h1")).fontFamily,
+              tracking:getComputedStyle(document.querySelector("h1")).letterSpacing};
+    });
+    assert.deepEqual(fonts.loaded,[true,true,true]);
+    assert.match(fonts.root,/Be Vietnam Pro/);assert.match(fonts.heading,/Be Vietnam Pro/);
+    assert.equal(fonts.tracking,"0px");
     assert.equal(await page.locator("#run").isDisabled(),true);
     await page.screenshot({path:path.join(site,"preview-start.png"),fullPage:true});
     // Actual keyboard activation of local demo.

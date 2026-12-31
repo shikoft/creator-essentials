@@ -8,12 +8,11 @@ Ten free, independently runnable local tools and agent skills from Shiko Works. 
 | [Release Preflight](release-preflight/) | Check scoped tracked files before publishing; redact potential secrets. | 16 test cases |
 | [Creator Video QA](creator-video-qa/) | Check export dimensions, FPS, audio, and long static holds. | 7 smoke tests (FFmpeg required) |
 | [Subtitle Timing QA](subtitle-timing-qa/) | Detect invalid or overlapping SRT timestamps. | 9 smoke + 5 encoding regression groups |
-
 | [Delivery Manifest](delivery-manifest/) | Verify file handoffs against a trusted SHA-256 manifest. | 26 CLI tests |
 | [Chaptercraft](chaptercraft/) | Generate YouTube chapter timestamps from CSV markers and validate gaps. | 28 CLI tests |
 | [Config Contract Guard](config-contract-guard/) | Check dotenv key contracts; omit literal values from diagnostics. | 25 CLI tests |
 | [API Snapshot Diff](api-snapshot-diff/) | Compare saved JSON response shapes and optional values offline. | 31 CLI tests |
-| [Ledger Lens](ledger-lens/) | Attribute exact CSV reconciliation discrepancies without guessing duplicate matches. | 14 CLI tests |
+| [Ledger Lens](ledger-lens/) | Attribute exact CSV reconciliation discrepancies without guessing duplicate matches. | 14 CLI tests · [Web edition](ledger-lens/web/) |
 | [Import Gate](import-gate/) | Preflight CSV imports against schema, keys and formula-risk rules. | 16 CLI tests |
 
 ## Install
@@ -26,4 +25,4 @@ Copy the entire folder of the skill you need into your agent's documented skill 
 ## Feedback
 [Download and documentation](https://shiko-works.luutanloc39s.chatgpt.site/free/) · [Field notes and examples](https://shiko-works.luutanloc39s.chatgpt.site/journal/). Open an issue with a minimal synthetic example if you find a bug. Do not paste passwords, tokens, private data or private media.
 
-Everything is free, MIT-licensed; support is entirely optional at [Shiko Works](https://shiko-works.luutanloc39s.chatgpt.site/support/).
+The tools are free and MIT-licensed (bundled fonts retain their OFL license); support is entirely optional at [Shiko Works](https://shiko-works.luutanloc39s.chatgpt.site/support/).

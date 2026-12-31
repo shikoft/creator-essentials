@@ -140,3 +140,23 @@ test("standalone build includes only hash-approved inline scripts and style, wit
   for(const chunk of chunks)assert.ok(policy.includes("'sha256-"+crypto.createHash("sha256").update(chunk).digest("base64")+"'"));
   assert.equal(policy.includes("'unsafe-inline'"),false);
 });
+
+test("bundled Vietnamese font data matches licensed local WOFFs; no remote font or heading fallback policy",()=>{
+  const html=fs.readFileSync(path.resolve(__dirname,"../index.html"),"utf-8");
+  const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+  assert.equal(policy.split("; ").find(s=>s.startsWith("font-src ")),"font-src data:");
+  const css=html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const embedded=[...css.matchAll(/font-weight:(400|600|700);font-display:swap;src:url\(data:font\/woff;base64,([A-Za-z0-9+/=]+)\)/g)];
+  assert.deepEqual(embedded.map(m=>Number(m[1])),[400,600,700]);
+  const names={400:"Regular",600:"SemiBold",700:"Bold"};
+  for (const m of embedded) {
+    const local=fs.readFileSync(path.resolve(__dirname,"../src/fonts/BeVietnamPro-"+names[m[1]]+".woff"));
+    assert.equal(local.subarray(0,4).toString(),"wOFF");
+    assert.deepEqual(Buffer.from(m[2],"base64"),local);
+  }
+  assert.match(fs.readFileSync(path.resolve(__dirname,"../src/fonts/BeVietnamPro-OFL.txt"),"utf-8"),/SIL Open Font License, Version 1.1/i);
+  assert.equal(/url\(\s*["']?(?:https?:|\/\/)/i.test(css),false);
+  assert.match(css,/h1\{font-family:"Be Vietnam Pro",Arial,sans-serif;font-weight:700;line-height:1\.12;letter-spacing:0;/);
+  assert.match(css,/\.section-head h2,\.guide h2\{[^}]*font-family:"Be Vietnam Pro",Arial,sans-serif;[^}]*letter-spacing:0;/);
+  assert.equal(/Georgia|Times New Roman/i.test(css),false);
+});
