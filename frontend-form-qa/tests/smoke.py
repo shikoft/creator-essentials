@@ -1,6 +1,7 @@
 """No dependencies. Actual subprocess tests with synthetic contracts and fixtures."""
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -9,8 +10,22 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPT=ROOT/"scripts/generate_cases.py"
 EXAMPLE=ROOT/"examples/profile-contract.json"
-def run(*args):
-    return subprocess.run([sys.executable,str(SCRIPT),*map(str,args)],capture_output=True,text=True,encoding="utf-8")
+def run(*args, legacy_encoding=False):
+    env=dict(os.environ)
+    if legacy_encoding:
+        # Deliberately simulate a redirected legacy code-page process.
+        env.update(PYTHONUTF8="0",PYTHONIOENCODING="cp1252")
+    else:
+        env.update(PYTHONUTF8="1",PYTHONIOENCODING="utf-8")
+    result=subprocess.run([sys.executable,str(SCRIPT),*map(str,args)],capture_output=True,env=env)
+    # Decode bytes synchronously and strictly. On Windows, text-mode
+    # subprocess reader threads can otherwise swallow decode failures.
+    try:
+        stdout=result.stdout.decode("utf-8",errors="strict")
+        stderr=result.stderr.decode("utf-8",errors="strict")
+    except UnicodeDecodeError as exc:
+        raise AssertionError(f"CLI emitted non-UTF-8 bytes: {exc}") from exc
+    return subprocess.CompletedProcess(result.args,result.returncode,stdout,stderr)
 def generated(path):
     r=run(path);assert r.returncode==0,r.stderr;return json.loads(r.stdout)
 
@@ -43,7 +58,7 @@ with tempfile.TemporaryDirectory() as d:
         assert c["payload"][field]==value and type(c["payload"][field]) is str
         assert c["expectedContract"]=="reject" and c["expectedErrors"]==[{"field":field,"rule":"type"}]
     canonical=json.dumps(json.loads(EXAMPLE.read_text(encoding="utf-8")),ensure_ascii=True,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
-    assert report["generatorVersion"]=="1.0.1" and report["contractSha256"]==hashlib.sha256(canonical).hexdigest()
+    assert report["generatorVersion"]=="1.0.2" and report["contractSha256"]==hashlib.sha256(canonical).hexdigest()
 
     assert by["theme:not-in-enum"]["expectedErrors"]==[{"field":"theme","rule":"enum"}]
     assert by["startDate:invalid-calendar"]["payload"]["startDate"]=="2025-02-29"
@@ -87,6 +102,24 @@ with tempfile.TemporaryDirectory() as d:
     invalid('not-json')
     p=root/"bad-utf8.json";p.write_bytes(b'\xc3\x28');assert run(p).returncode==2
     assert run(root/"missing.json").returncode==2
+    # Portable encoding regression: exact Vietnamese diagnostics must survive
+    # a child process whose requested I/O encoding is a legacy code page.
+    vn=root/"mẫu Việt.json";vn.write_text(EXAMPLE.read_text(encoding="utf-8"),encoding="utf-8")
+    legacy=run(vn,legacy_encoding=True)
+    assert legacy.returncode==0 and json.loads(legacy.stdout)==report and legacy.stderr==""
+    legacy_out=root/"kết quả.json"
+    legacy=run(vn,"--output",legacy_out,legacy_encoding=True)
+    assert legacy.returncode==0 and legacy_out.exists() and "kết quả.json" in legacy.stderr
+    missing=root/"không tồn tại.json"
+    legacy=run(missing,legacy_encoding=True)
+    assert legacy.returncode==2 and legacy.stdout=="" and "không tồn tại.json" in legacy.stderr
+    legacy=run(vn,"--sai-đối-số",legacy_encoding=True)
+    assert legacy.returncode==2 and legacy.stdout=="" and "--sai-đối-số" in legacy.stderr
+    unicode_bad=root/"lỗi trường.json"
+    unicode_bad.write_text(contract([{**basefield,"name":"tênĐẹp"}]),encoding="utf-8")
+    legacy=run(unicode_bad,legacy_encoding=True)
+    assert legacy.returncode==2 and legacy.stdout=="" and "tênĐẹp" in legacy.stderr
+
 
     # Edge contracts: no invented semantic max, explicit zero length, min==max,
     # leap-year extremes, numeric generator limits and negative optional bounds.
@@ -104,4 +137,4 @@ with tempfile.TemporaryDirectory() as d:
     assert edge["equal:min"]["payload"]["equal"]==4 and edge["equal:max"]["payload"]["equal"]==4
     assert edge["floor:min-outside"]["payload"]["floor"]< -10**12
     assert not any(k.startswith("dateEdge:") and k.endswith("-outside") for k in edge)
-    print("PASS: sample 52 cases, 17 valid/35 invalid; deterministic byte output, exclusive write; 21 malformed/missing input checks; edge contracts; 35 one-field mutations, four strict coercion fixtures, version/digest.")
+    print("PASS: sample 52 cases, 17 valid/35 invalid; deterministic byte output, exclusive write; 21 malformed/missing input checks; edge contracts; 35 one-field mutations, four strict coercion fixtures, version/digest, five strict UTF-8 I/O regressions.")

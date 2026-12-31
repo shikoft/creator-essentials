@@ -3,7 +3,7 @@ name: frontend-form-qa
 description: Builds deterministic positive, negative and boundary cases from an explicit local form-validation contract, then guides verification of frontend forms and server/API validation. Use for form regressions, required fields, lengths, numeric ranges, enums, dates, payload types and client/server disagreements. Does not generate arbitrary penetration tests or claim browser testing from fixture generation alone.
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Frontend Form QA
@@ -23,7 +23,7 @@ From this skill directory, use:
 python scripts/generate_cases.py examples/profile-contract.json
 python scripts/generate_cases.py path/to/contract.json --output path/to/new-cases.json
 ```
-On systems with separate Python commands use `python3` or `py -3`. Exit 0 means JSON fixtures were generated, not that a UI passed. Exit 2 means bad arguments, invalid contract/encoding or unavailable output. The output path must not exist; never overwrite a user's fixtures.
+On systems with separate Python commands use `python3` or `py -3`. Exit 0 means JSON fixtures were generated, not that a UI passed. Exit 2 means bad arguments, invalid contract/encoding or unavailable output. CLI stdout and stderr are UTF-8, including redirected Windows output. The output path must not exist; never overwrite a user's fixtures.
 
 The first case is a valid baseline; each invalid case changes only one field. Save case IDs, generatorVersion, contractSha256, and the fixture file for deterministic replay. The digest tracks the parsed contract (sorted-key JSON), not the app version. `expectedContract` and `expectedErrors` express the supplied contract's expected result, not an observed UI response. Read the case's id, payload and rule; the script self-checks fixture consistency.
 

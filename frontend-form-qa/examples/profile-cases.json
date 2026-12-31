@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatorVersion": "1.0.1",
+  "generatorVersion": "1.0.2",
   "contractSha256": "6649cd04a826ada8dac38968adf56b05bf95ff714f71c9f242465571b0839bfc",
   "contractInterpretation": "strict JSON types; no normalization or coercion",
   "caseCount": 52,

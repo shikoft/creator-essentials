@@ -12,7 +12,7 @@ from pathlib import Path
 KINDS = {"string", "integer", "number", "boolean", "enum", "date"}
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}\Z")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 MAX_BYTES = 200_000
 MAX_NUM = 10**12
 MAX_LEN = 512
@@ -225,5 +225,14 @@ def main(argv=None):
     except (OSError,ValueError,UnicodeError,RecursionError) as e:
         print(f"Error: {e}",file=sys.stderr);return 2
 
+def configure_cli_streams():
+    # argparse and filesystem diagnostics may contain Unicode paths/names.
+    # Keep the command's stdout JSON and stderr diagnostics UTF-8 even when
+    # redirected on Windows with a legacy console/system code page.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
 if __name__=="__main__":
+    configure_cli_streams()
     sys.exit(main())
