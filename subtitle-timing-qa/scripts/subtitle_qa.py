@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subtitle Timing QA: local, non-destructive SRT checks."""
+"""Subtitle Timing QA: local, non-destructive SRT and optional ASS timing checks."""
 import argparse
 import json
 import re
@@ -25,9 +25,19 @@ def parse_time(value):
 def fmt(ms):
     return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
 
+def trim_blank_edges(text):
+    """Trim blank physical lines in linear time, preserving interior separators."""
+    lines = text.split("\n")
+    first, last = 0, len(lines)
+    while first + 1 < last and not lines[first].strip(" \t"):
+        first += 1
+    while last > first + 1 and not lines[last - 1].strip(" \t"):
+        last -= 1
+    return "\n".join(lines[first:last])
+
 def inspect(text, shift=0, cps=17, gap_ms=3000):
     text = text.replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff")
-    text = re.sub(r"^(?:[ \t]*\n)+|(?:\n[ \t]*)+$", "", text)
+    text = trim_blank_edges(text)
     blocks = [b for b in re.split(r"\n[ \t]*\n+", text) if b.strip()]
     issues, rows, seen = [], [], set()
     def issue(level, code, cue, message):
@@ -107,8 +117,10 @@ def main(argv=None):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("files", nargs="+", type=Path, help="Explicit local SRT file paths")
-    p.add_argument("--cps",type=finite_positive,default=17,help="Approximate characters/sec threshold")
+    p.add_argument("files", nargs="+", type=Path, help="Explicit local SRT or ASS file paths")
+    p.add_argument("--format",choices=("auto","srt","ass"),default="auto",
+                   help="Auto selects ASS for .ass suffix (case-insensitive); otherwise SRT")
+    p.add_argument("--cps",type=finite_positive,default=17,help="Approximate SRT characters/sec threshold (not applied to ASS)")
     p.add_argument("--gap-ms",type=nonnegative_int,default=3000)
     p.add_argument("--shift-ms",type=int,help="Positive delays / negative advances; requires --output")
     p.add_argument("--output",type=Path,help="New SRT path for single input; existing file refused")
@@ -118,9 +130,14 @@ def main(argv=None):
         p.error("--shift-ms and --output must be supplied together for one input")
     if args.shift_ms is not None and abs(args.shift_ms)>MAX_MS:
         p.error("shift outside supported range")
+    formats = [args.format if args.format != "auto" else
+               ("ass" if path.suffix.casefold() == ".ass" else "srt")
+               for path in args.files]
+    if args.shift_ms is not None and "ass" in formats:
+        p.error("ASS is audit-only; --shift-ms and --output are SRT-only")
     reports=[]
     status=0
-    for path in args.files:
+    for path, input_format in zip(args.files, formats):
         try:
             if not path.is_file():
                 raise OSError("Not an existing regular file.")
@@ -129,7 +146,11 @@ def main(argv=None):
             if len(raw)>MAX_BYTES:
                 raise OSError("Input exceeds 10 MB.")
             text=raw.decode("utf-8-sig",errors="strict")
-            report,output=inspect(text,args.shift_ms or 0,args.cps,args.gap_ms)
+            if input_format == "ass":
+                from ass_qa import inspect_ass
+                report,output=inspect_ass(text,args.gap_ms),None
+            else:
+                report,output=inspect(text,args.shift_ms or 0,args.cps,args.gap_ms)
             report["file"]=str(path)
             if report["errors"]:
                 status=max(status,1)
@@ -151,7 +172,15 @@ def main(argv=None):
                 print("  I/O ERROR:",report["io_error"]);continue
             print(f"  {report['cues']} cues / {report['errors']} errors / {report['warnings']} warnings")
             for i in report["issues"]:
-                print(f"  {i['level'].upper()} cue {i['cue']} [{i['code']}]: {i['message']}")
+                where = f" (line {i['line']})" if "line" in i else ""
+                print(f"  {i['level'].upper()} cue {i['cue']}{where} [{i['code']}]: {i['message']}")
+            if report.get("format") == "ass":
+                for lane in report["lanes"]:
+                    print(f"  Layer {lane['layer']}, Style {lane['style']!r}: {lane['cues']} valid cues; "
+                          f"{lane['same_lane_overlap_cues']} same-lane, "
+                          f"{lane['same_layer_other_style_overlap_cues']} same-layer other-style, "
+                          f"{lane['other_layer_overlap_cues']} other-layer concurrent starts.")
+                print(" ", report["scope"])
             if "output" in report:
                 print("  New file:",report["output"])
     return status

@@ -35,4 +35,10 @@ with tempfile.TemporaryDirectory() as d:
     assert rc==2 and not stdout and "--không-hợp-lệ" in stderr
     rc,stdout,stderr=legacy(vn,'--json')
     assert rc==0 and not stderr and json.loads(stdout)[0]['file']==str(vn)
-    print('9 CLI smoke fixture groups + 5 strict UTF-8 legacy-codepage groups passed')
+    # A long interior blank run is valid separator whitespace. Previously the
+    # end-trim regex tried each interior newline and could stall small inputs.
+    blank_run=root/'many-blank-lines.srt'
+    blank_run.write_text('1\n00:00:00,000 --> 00:00:01,000\nA\n'+'\n'*20000+'2\n00:00:01,000 --> 00:00:02,000\nB\n',encoding='utf-8')
+    p=subprocess.run([sys.executable,str(SCRIPT),str(blank_run),'--json'],capture_output=True,text=True,encoding='utf-8',timeout=6)
+    assert p.returncode==0 and json.loads(p.stdout)[0]['cues']==2
+    print('9 CLI smoke fixture groups + 5 strict UTF-8 legacy-codepage groups + 1 blank-line performance regression passed')
