@@ -1,0 +1,47 @@
+delivery-manifest 1.0.0 — VERIFIED TEST RUN
+Python: 3.12.16
+Platform: Linux x86_64
+Codex skill metadata: Skill is valid!
+Actual CLI test groups: 26/26, no skips
+All input data synthetic; no external network or dependencies.
+Synthetic scale smoke test (machine-specific timings):
+{
+  "synthetic_files": 192,
+  "synthetic_bytes": 25165824,
+  "create_elapsed_s": 0.15,
+  "verify_elapsed_s": 0.114,
+  "matched": 192
+}
+
++ python -B -m unittest discover -s tests -v
+test_01_known_hash_utf8_nested_empty_and_hidden (test_cli.ManifestTests.test_01_known_hash_utf8_nested_empty_and_hidden) ... ok
+test_02_reproducible_manifest_from_equivalent_copy (test_cli.ManifestTests.test_02_reproducible_manifest_from_equivalent_copy) ... ok
+test_03_missing_extra_same_length_changed (test_cli.ManifestTests.test_03_missing_extra_same_length_changed) ... ok
+test_04_extra_only_and_allow_extra (test_cli.ManifestTests.test_04_extra_only_and_allow_extra) ... ok
+test_05_allow_extra_does_not_hide_missing_or_changed (test_cli.ManifestTests.test_05_allow_extra_does_not_hide_missing_or_changed) ... ok
+test_06_duplicate_bytes_not_deleted (test_cli.ManifestTests.test_06_duplicate_bytes_not_deleted) ... ok
+test_07_refuse_overwrite_original_bytes_unchanged (test_cli.ManifestTests.test_07_refuse_overwrite_original_bytes_unchanged) ... ok
+test_08_refuse_inside_folder (test_cli.ManifestTests.test_08_refuse_inside_folder) ... ok
+test_09_reject_out_inside_folder_via_symlink_parent (test_cli.ManifestTests.test_09_reject_out_inside_folder_via_symlink_parent) ... ok
+test_10_symlink_input_refused (test_cli.ManifestTests.test_10_symlink_input_refused) ... ok
+test_11_symlink_directory_refused (test_cli.ManifestTests.test_11_symlink_directory_refused) ... ok
+test_12_dangling_output_link_is_not_overwritten (test_cli.ManifestTests.test_12_dangling_output_link_is_not_overwritten) ... ok
+test_13_fifo_refused_without_reading (test_cli.ManifestTests.test_13_fifo_refused_without_reading) ... ok
+test_14_case_collision (test_cli.ManifestTests.test_14_case_collision) ... ok
+test_15_nfc_collision (test_cli.ManifestTests.test_15_nfc_collision) ... ok
+test_16_unsafe_portable_name (test_cli.ManifestTests.test_16_unsafe_portable_name) ... ok
+test_17_malicious_relative_paths_rejected (test_cli.ManifestTests.test_17_malicious_relative_paths_rejected) ... ok
+test_18_manifest_duplicate_keys_rejected (test_cli.ManifestTests.test_18_manifest_duplicate_keys_rejected) ... ok
+test_19_manifest_unsupported_schema_and_broken_json (test_cli.ManifestTests.test_19_manifest_unsupported_schema_and_broken_json) ... ok
+test_20_manifest_record_validation (test_cli.ManifestTests.test_20_manifest_record_validation) ... ok
+test_21_manifest_file_directory_collision (test_cli.ManifestTests.test_21_manifest_file_directory_collision) ... ok
+test_22_manifest_duplicates_and_parent_case_collision (test_cli.ManifestTests.test_22_manifest_duplicates_and_parent_case_collision) ... ok
+test_23_empty_folder_and_empty_dirs_not_tracked (test_cli.ManifestTests.test_23_empty_folder_and_empty_dirs_not_tracked) ... ok
+test_24_output_parent_missing (test_cli.ManifestTests.test_24_output_parent_missing) ... ok
+test_25_large_chunk_boundary (test_cli.ManifestTests.test_25_large_chunk_boundary) ... ok
+test_26_wrong_root_and_manifest_inside_verify (test_cli.ManifestTests.test_26_wrong_root_and_manifest_inside_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 4.603s
+
+OK

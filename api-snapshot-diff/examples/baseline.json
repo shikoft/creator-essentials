@@ -1,0 +1,5 @@
+{
+  "generatedAt": "2026-01-01T12:00:00Z",
+  "account": {"id": 7, "active": true, "quota": 25},
+  "data": ["alpha", "beta"]
+}

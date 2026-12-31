@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "duration_ms": 205000,
+  "fractional": "reject",
+  "chapters": [
+    {
+      "line": 2,
+      "original_start": "00:00",
+      "raw_ms": 0,
+      "title": "The problem",
+      "start_seconds": 0,
+      "rounded_down_ms": 0,
+      "start": "00:00",
+      "duration_ms": 24000
+    },
+    {
+      "line": 3,
+      "original_start": "00:24",
+      "raw_ms": 24000,
+      "title": "Why the timeline drifts",
+      "start_seconds": 24,
+      "rounded_down_ms": 0,
+      "start": "00:24",
+      "duration_ms": 46000
+    },
+    {
+      "line": 4,
+      "original_start": "01:10",
+      "raw_ms": 70000,
+      "title": "Before and after, side by side",
+      "start_seconds": 70,
+      "rounded_down_ms": 0,
+      "start": "01:10",
+      "duration_ms": 70000
+    },
+    {
+      "line": 5,
+      "original_start": "02:20",
+      "raw_ms": 140000,
+      "title": "Troubleshooting",
+      "start_seconds": 140,
+      "rounded_down_ms": 0,
+      "start": "02:20",
+      "duration_ms": 40000
+    },
+    {
+      "line": 6,
+      "original_start": "03:00",
+      "raw_ms": 180000,
+      "title": "Next steps",
+      "start_seconds": 180,
+      "rounded_down_ms": 0,
+      "start": "03:00",
+      "duration_ms": 25000
+    }
+  ],
+  "chapters_text": "00:00 The problem\n00:24 Why the timeline drifts\n01:10 Before and after, side by side\n02:20 Troubleshooting\n03:00 Next steps\n"
+}

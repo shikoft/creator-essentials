@@ -1,6 +1,6 @@
-# Subtitle Timing QA v1.0.1
+# Subtitle Timing QA v1.0.2
 Công cụ miễn phí cho Codex và CLI kiểm tra phụ đề SRT. Yêu cầu Python 3.8+, không pip, không kết nối mạng. Giải nén thư mục nguyên vẹn vào thư mục skills của Codex (ví dụ ~/.agents/skills/subtitle-timing-qa hoặc .agents/skills/subtitle-timing-qa trong project); theo [hướng dẫn hiện hành](https://learn.chatgpt.com/docs/build-skills); gọi $subtitle-timing-qa hoặc chạy trực tiếp các lệnh trong SKILL.md.
 
 CLI nhận các đường dẫn tệp UTF-8 (BOM được hỗ trợ), tối đa 10 MB/tệp. --json dành cho pipeline. --shift-ms chỉ kết hợp --output với đúng một đầu vào; từ chối đường dẫn đã tồn tại và mốc âm/vượt 999:59:59,999. Chỉ dịch đều, không đổi thứ tự hay chỉ số, chuẩn hóa xuống dòng LF và dấu phẩy timestamp. Lỗi 1; I/O/mã hóa/cú pháp lệnh 2; 0 có thể còn cảnh báo. Nếu hệ thống lưu trữ lỗi sau khi bắt đầu ghi, có thể tồn tại tệp đầu ra mới chưa hoàn chỉnh; không tự xóa tệp.
 
-Chỉ kiểm tra nội dung văn bản/timing; không xác minh đồng bộ audio hay đảm bảo chuẩn accessibility. Các ngưỡng 17 ký tự/giây, 3 giây khoảng trống là tham khảo. Chạy python tests/smoke.py để kiểm tra 9 nhóm tình huống CLI thật. Linux Python đã chạy, Windows/macOS chưa thử nghiệm. MIT License, không kèm phụ đề bên thứ ba.
+Chỉ kiểm tra nội dung văn bản/timing; không xác minh đồng bộ audio hay đảm bảo chuẩn accessibility. Các ngưỡng 17 ký tự/giây, 3 giây khoảng trống là tham khảo. Bản v1.0.2 cấu hình stdout/stderr UTF-8, kể cả khi tiến trình con được yêu cầu dùng code page cũ. Chạy python tests/smoke.py để kiểm tra 9 nhóm CLI hiện có và 5 nhóm hồi quy mã hóa (đường dẫn, chuyển mốc, lỗi I/O, đối số, JSON). Linux Python đã chạy, Windows/macOS chưa thử nghiệm. MIT License, không kèm phụ đề bên thứ ba.

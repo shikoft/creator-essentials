@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatorVersion": "1.0.2",
+  "generatorVersion": "1.0.3",
   "contractSha256": "6649cd04a826ada8dac38968adf56b05bf95ff714f71c9f242465571b0839bfc",
   "contractInterpretation": "strict JSON types; no normalization or coercion",
-  "caseCount": 52,
+  "caseCount": 57,
   "cases": [
     {
       "id": "baseline",
@@ -172,6 +172,27 @@
       }
     },
     {
+      "id": "displayName:empty-string",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "minLength",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "minLength"
+        }
+      ],
+      "payload": {
+        "displayName": "",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
       "id": "displayName:unicode",
       "kind": "valid",
       "field": "displayName",
@@ -180,6 +201,43 @@
       "expectedErrors": [],
       "payload": {
         "displayName": "\u00e9\u754c\ud83d\ude42",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:unicode-length-max",
+      "kind": "valid",
+      "field": "displayName",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42\ud83d\ude42",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:unicode-length-below",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "minLength",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "minLength"
+        }
+      ],
+      "payload": {
+        "displayName": "\ud83d\ude42",
         "age": 18,
         "score": 0,
         "newsletter": true,
@@ -774,6 +832,27 @@
       }
     },
     {
+      "id": "theme:empty-string",
+      "kind": "invalid",
+      "field": "theme",
+      "rule": "enum",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "theme",
+          "rule": "enum"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
       "id": "theme:choice-2",
       "kind": "valid",
       "field": "theme",
@@ -886,6 +965,27 @@
         "newsletter": true,
         "theme": "light",
         "startDate": 123
+      }
+    },
+    {
+      "id": "startDate:empty-string",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "date",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "date"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": ""
       }
     },
     {

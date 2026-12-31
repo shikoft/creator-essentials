@@ -1,0 +1,21 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "notes-copy.txt",
+      "sha256": "86773ff77094db4279aa97d9ba0600b7285a103a019a228d67b58844a1e5b9ab",
+      "size": 9
+    },
+    {
+      "path": "notes.txt",
+      "sha256": "86773ff77094db4279aa97d9ba0600b7285a103a019a228d67b58844a1e5b9ab",
+      "size": 9
+    },
+    {
+      "path": "readme.txt",
+      "sha256": "b3886c7e84881e8f446ad8a35610c24c3922eb00a65af7895bf26696ddc0f05f",
+      "size": 14
+    }
+  ],
+  "schema": "shiko.delivery-manifest/v1"
+}

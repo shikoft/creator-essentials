@@ -102,6 +102,10 @@ def nonnegative_int(value):
     return n
 
 def main(argv=None):
+    # Stable UTF-8 output even under a legacy redirected Windows code page.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("files", nargs="+", type=Path, help="Explicit local SRT file paths")
     p.add_argument("--cps",type=finite_positive,default=17,help="Approximate characters/sec threshold")

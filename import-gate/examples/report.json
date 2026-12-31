@@ -1,0 +1,75 @@
+{
+  "tool": "Import Gate",
+  "version": "1.0.0",
+  "raw_values_in_report": false,
+  "status": "review",
+  "total_records": 7,
+  "blocked_record_count": 5,
+  "eligible_record_count": 2,
+  "issue_counts": {
+    "duplicate_in_batch": 1,
+    "excess_decimal_places": 1,
+    "formula_prefix": 1,
+    "invalid_boolean": 1,
+    "invalid_date": 1,
+    "invalid_email_shape": 1,
+    "key_already_exists": 1,
+    "unexpected_enum": 1
+  },
+  "quarantine_record_numbers": [
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "issues": [
+    {
+      "record": 6,
+      "field": "email",
+      "code": "invalid_email_shape"
+    },
+    {
+      "record": 6,
+      "field": "tier",
+      "code": "unexpected_enum"
+    },
+    {
+      "record": 6,
+      "field": "registered",
+      "code": "invalid_date"
+    },
+    {
+      "record": 6,
+      "field": "credit_limit",
+      "code": "excess_decimal_places"
+    },
+    {
+      "record": 6,
+      "field": "active",
+      "code": "invalid_boolean"
+    },
+    {
+      "record": 7,
+      "field": "name",
+      "code": "formula_prefix"
+    },
+    {
+      "records": [
+        3,
+        4
+      ],
+      "code": "duplicate_in_batch"
+    },
+    {
+      "records": [
+        5
+      ],
+      "existing_records": [
+        2
+      ],
+      "code": "key_already_exists"
+    }
+  ],
+  "existing_key_check_performed": true
+}

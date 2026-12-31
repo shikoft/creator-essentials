@@ -3,7 +3,7 @@ name: frontend-form-qa
 description: Builds deterministic positive, negative and boundary cases from an explicit local form-validation contract, then guides verification of frontend forms and server/API validation. Use for form regressions, required fields, lengths, numeric ranges, enums, dates, payload types and client/server disagreements. Does not generate arbitrary penetration tests or claim browser testing from fixture generation alone.
 license: MIT
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Frontend Form QA
@@ -15,7 +15,7 @@ Read the actual UI form, serializer/request shape, and server-side schema/valida
 
 Use only local synthetic data; do not copy real customer, password, payment, session, or personal information into fixtures. Keep the test scope limited to the requested form and safe local or approved test environment.
 
-Create an explicit flat JSON contract following [README.md](README.md) and [examples/profile-contract.json](examples/profile-contract.json). The helper does not infer rules from DOM or code. It deliberately covers six scalar types, not nested objects, regex or cross-field business logic.
+Create an explicit flat JSON contract following [README.md](README.md) and [examples/profile-contract.json](examples/profile-contract.json). Required means property presence, not automatically nonempty text; minLength, enum or date constraints decide whether an empty string is valid. Optional omission is not null. String lengths count Unicode code points, not UTF-16 code units or grapheme clusters. The helper does not infer rules from DOM or code. It deliberately covers six scalar types, not nested objects, regex or cross-field business logic.
 
 ## 2. Generate contract fixtures
 From this skill directory, use:

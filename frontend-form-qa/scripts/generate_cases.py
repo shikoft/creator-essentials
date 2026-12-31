@@ -12,7 +12,7 @@ from pathlib import Path
 KINDS = {"string", "integer", "number", "boolean", "enum", "date"}
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}\Z")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 MAX_BYTES = 200_000
 MAX_NUM = 10**12
 MAX_LEN = 512
@@ -170,7 +170,12 @@ def cases(fields):
             if "maxLength" in f and hi!=lo: case("length-max","x"*hi)
             if lo>0: case("length-below","x"*(lo-1),"minLength")
             if "maxLength" in f: case("length-above","x"*(hi+1),"maxLength")
+            if lo>1: case("empty-string","","minLength")
             if lo<=3<=hi: case("unicode","é界🙂")
+            # An astral code point uses two JS UTF-16 code units. Exercise the
+            # exact code-point maximum and just below the minimum independently.
+            if "maxLength" in f and hi>0: case("unicode-length-max","🙂"*hi)
+            if lo>1: case("unicode-length-below","🙂"*(lo-1),"minLength")
         elif kind in ("integer","number"):
             # JSON strings and booleans are distinct from numbers. Integers reject 1.5.
             case("boolean-not-number",True,"type")
@@ -191,11 +196,14 @@ def cases(fields):
             case("string-true-not-boolean","true","type")
             case("string-false-not-boolean","false","type")
         elif kind=="enum":
+            # Empty strings may be explicitly allowed; do not invent a rule.
+            case("empty-string","",error_for(f,{name:""}))
             for i,v in enumerate(f["values"][1:],2):case(f"choice-{i}",v)
             x="__not_in_enum__"
             while x in f["values"]:x+="_"
             case("not-in-enum",x,"enum")
         elif kind=="date":
+            case("empty-string","","date")
             case("invalid-calendar","2025-02-29","date")
             case("invalid-format","2026/01/01","date")
             for bound,sign in (("min",-1),("max",1)):

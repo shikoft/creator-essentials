@@ -1,0 +1,12 @@
+{
+  "fields": {
+    "customer_id": {"type":"text","required":true,"max_length":32},
+    "name": {"type":"text","required":true,"max_length":100},
+    "email": {"type":"email","required":false,"max_length":254},
+    "tier": {"type":"enum","required":true,"values":["basic","pro"]},
+    "registered": {"type":"date","required":true},
+    "credit_limit": {"type":"decimal","required":true,"scale":2},
+    "active": {"type":"boolean","required":true}
+  },
+  "unique_key":["customer_id"]
+}

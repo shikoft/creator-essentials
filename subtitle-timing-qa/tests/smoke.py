@@ -1,4 +1,4 @@
-import json, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
 SCRIPT=Path(__file__).resolve().parents[1]/'scripts'/'subtitle_qa.py'
 with tempfile.TemporaryDirectory() as d:
@@ -15,4 +15,24 @@ with tempfile.TemporaryDirectory() as d:
     prev=out.read_bytes();rc,r=run(good,'--shift-ms','1000','--output',out);assert rc==2 and out.read_bytes()==prev and good.read_bytes()==src
     rc,r=run(missing_sep);assert rc==1 and any(i['code']=='separator' for i in r[0]['issues'])
     rc,r=run(root/'missing.srt');assert rc==2
-    print('9 CLI smoke fixture groups passed')
+    # CP1252 simulates a requested legacy Windows output code page.
+    # Byte captured stdout/stderr must remain valid UTF-8.
+    def legacy(*args):
+        env=dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
+        r=subprocess.run([sys.executable,str(SCRIPT),*map(str,args)],
+                         capture_output=True,env=env)
+        return r.returncode,r.stdout.decode("utf-8",errors="strict"),r.stderr.decode("utf-8",errors="strict")
+    vn=root/'phụ đề tiếng Việt.srt'; vn.write_bytes(src)
+    rc,stdout,stderr=legacy(vn)
+    assert rc==0 and "phụ đề tiếng Việt.srt" in stdout and "2 cues" in stdout and not stderr
+    shifted=root/'kết quả phù hợp.srt'
+    rc,stdout,stderr=legacy(vn,'--shift-ms','200','--output',shifted)
+    assert rc==0 and "kết quả phù hợp.srt" in stdout and not stderr
+    assert "00:00:01,200 --> 00:00:03,200" in shifted.read_text(encoding="utf-8") and vn.read_bytes()==src
+    rc,stdout,stderr=legacy(root/'không tồn tại.srt')
+    assert rc==2 and "không tồn tại.srt" in stdout and "I/O ERROR:" in stdout and not stderr
+    rc,stdout,stderr=legacy(vn,'--không-hợp-lệ')
+    assert rc==2 and not stdout and "--không-hợp-lệ" in stderr
+    rc,stdout,stderr=legacy(vn,'--json')
+    assert rc==0 and not stderr and json.loads(stdout)[0]['file']==str(vn)
+    print('9 CLI smoke fixture groups + 5 strict UTF-8 legacy-codepage groups passed')

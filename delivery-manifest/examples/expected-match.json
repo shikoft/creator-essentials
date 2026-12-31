@@ -1,0 +1,20 @@
+{
+  "actual_count": 3,
+  "allow_extra": false,
+  "changed": [],
+  "duplicate_content": [
+    {
+      "paths": [
+        "notes-copy.txt",
+        "notes.txt"
+      ],
+      "sha256": "86773ff77094db4279aa97d9ba0600b7285a103a019a228d67b58844a1e5b9ab",
+      "size": 9
+    }
+  ],
+  "expected_count": 3,
+  "extra": [],
+  "matched": 3,
+  "missing": [],
+  "ok": true
+}

@@ -1,0 +1,8 @@
+customer_id,name,email,tier,registered,credit_limit,active
+0001,Example One,one@example.invalid,basic,2026-01-01,100.50,true
+0002,Example Two,two@example.invalid,pro,2026-01-02,200,false
+0002,Duplicate Two,two@example.invalid,pro,2026-01-02,200,false
+0003,Already Exists,three@example.invalid,basic,2026-01-03,0,true
+0004,Malformed Customer,not-an-email,gold,2026-02-30,1.001,maybe
+0005,"=HYPERLINK(""https://example.invalid"")",five@example.invalid,basic,2026-01-01,0,true
+0006,Example Six,,pro,2026-12-01,-10.00,1

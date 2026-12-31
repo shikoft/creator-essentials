@@ -1,0 +1,23 @@
+{
+  "actual_count": 3,
+  "allow_extra": false,
+  "changed": [
+    {
+      "actual_sha256": "5db67318e99cd6a5960b6beb3087bd3516d225bf4cd41c8b44351f854819e95a",
+      "actual_size": 9,
+      "expected_sha256": "86773ff77094db4279aa97d9ba0600b7285a103a019a228d67b58844a1e5b9ab",
+      "expected_size": 9,
+      "path": "notes.txt"
+    }
+  ],
+  "duplicate_content": [],
+  "expected_count": 3,
+  "extra": [
+    "other.txt"
+  ],
+  "matched": 1,
+  "missing": [
+    "readme.txt"
+  ],
+  "ok": false
+}

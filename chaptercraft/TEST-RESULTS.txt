@@ -1,0 +1,48 @@
+chaptercraft 1.0.0 — VERIFIED TEST RUN
+Python: 3.12.16
+Platform: Linux x86_64
+Codex skill metadata: Skill is valid!
+Actual CLI test groups: 28/28, no skips
+All input data synthetic; no external network or dependencies.
+Synthetic scale smoke test (machine-specific timings):
+{
+  "synthetic_chapters": 1000,
+  "duration_seconds": 12000,
+  "valid": true,
+  "elapsed_seconds": 0.108
+}
+
++ python -B -m unittest discover -s tests -v
+test_01_exact_boundary (test_cli.ChapterTests.test_01_exact_boundary) ... ok
+test_02_unicode_and_quoted_commas_output_bytes (test_cli.ChapterTests.test_02_unicode_and_quoted_commas_output_bytes) ... ok
+test_03_hour_and_mixed_formats (test_cli.ChapterTests.test_03_hour_and_mixed_formats) ... ok
+test_04_header_reversed (test_cli.ChapterTests.test_04_header_reversed) ... ok
+test_05_first_must_be_zero (test_cli.ChapterTests.test_05_first_must_be_zero) ... ok
+test_06_at_least_three (test_cli.ChapterTests.test_06_at_least_three) ... ok
+test_07_out_of_order_rejected_not_sorted (test_cli.ChapterTests.test_07_out_of_order_rejected_not_sorted) ... ok
+test_08_duplicate_timestamp_rejected (test_cli.ChapterTests.test_08_duplicate_timestamp_rejected) ... ok
+test_09_short_segment (test_cli.ChapterTests.test_09_short_segment) ... ok
+test_10_last_segment_short_fractional_duration (test_cli.ChapterTests.test_10_last_segment_short_fractional_duration) ... ok
+test_11_marker_at_or_after_end (test_cli.ChapterTests.test_11_marker_at_or_after_end) ... ok
+test_12_fractional_default_reject (test_cli.ChapterTests.test_12_fractional_default_reject) ... ok
+test_13_floor_explicit_and_reports_discarded_ms (test_cli.ChapterTests.test_13_floor_explicit_and_reports_discarded_ms) ... ok
+test_14_floor_cannot_hide_nonzero_first (test_cli.ChapterTests.test_14_floor_cannot_hide_nonzero_first) ... ok
+test_15_floor_cannot_hide_short_formatted_gap (test_cli.ChapterTests.test_15_floor_cannot_hide_short_formatted_gap) ... ok
+test_16_duplicate_title_warning_unicode_nfc (test_cli.ChapterTests.test_16_duplicate_title_warning_unicode_nfc) ... ok
+test_17_invalid_time_tokens (test_cli.ChapterTests.test_17_invalid_time_tokens) ... ok
+test_18_empty_title_and_whitespace (test_cli.ChapterTests.test_18_empty_title_and_whitespace) ... ok
+test_19_multiline_controls_and_unicode_separator (test_cli.ChapterTests.test_19_multiline_controls_and_unicode_separator) ... ok
+test_20_malformed_header (test_cli.ChapterTests.test_20_malformed_header) ... ok
+test_21_wrong_field_count (test_cli.ChapterTests.test_21_wrong_field_count) ... ok
+test_22_invalid_quoted_csv (test_cli.ChapterTests.test_22_invalid_quoted_csv) ... ok
+test_23_bad_utf8_and_missing (test_cli.ChapterTests.test_23_bad_utf8_and_missing) ... ok
+test_24_invalid_duration_and_zero (test_cli.ChapterTests.test_24_invalid_duration_and_zero) ... ok
+test_25_no_text_output_on_failure (test_cli.ChapterTests.test_25_no_text_output_on_failure) ... ok
+test_26_preserve_title_whitespace_policy (test_cli.ChapterTests.test_26_preserve_title_whitespace_policy) ... ok
+test_27_last_fractional_duration_exact_valid (test_cli.ChapterTests.test_27_last_fractional_duration_exact_valid) ... ok
+test_28_input_data_not_changed (test_cli.ChapterTests.test_28_input_data_not_changed) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 2.918s
+
+OK
