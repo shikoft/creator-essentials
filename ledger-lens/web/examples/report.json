@@ -1,0 +1,121 @@
+{
+  "tool": "Ledger Lens",
+  "version": "1.0.0",
+  "scale": 2,
+  "date_window_days": 0,
+  "raw_keys_in_report": false,
+  "status": "review",
+  "records": {
+    "left": 7,
+    "right": 6
+  },
+  "groups": [
+    {
+      "left_records": [
+        2
+      ],
+      "right_records": [
+        2
+      ],
+      "left_minor_units": "12500",
+      "right_minor_units": "12500",
+      "delta_minor_units": "0",
+      "status": "matched",
+      "date_delta_days": 0
+    },
+    {
+      "left_records": [
+        3
+      ],
+      "right_records": [
+        3
+      ],
+      "left_minor_units": "25000",
+      "right_minor_units": "24500",
+      "delta_minor_units": "500",
+      "status": "amount_mismatch",
+      "date_delta_days": 0
+    },
+    {
+      "left_records": [
+        4
+      ],
+      "right_records": [
+        4
+      ],
+      "left_minor_units": "7500",
+      "right_minor_units": "7500",
+      "delta_minor_units": "0",
+      "status": "date_mismatch",
+      "date_delta_days": -1
+    },
+    {
+      "left_records": [
+        5
+      ],
+      "right_records": [],
+      "left_minor_units": "9000",
+      "right_minor_units": "0",
+      "delta_minor_units": "9000",
+      "status": "left_only"
+    },
+    {
+      "left_records": [
+        6,
+        7
+      ],
+      "right_records": [
+        5
+      ],
+      "left_minor_units": "20000",
+      "right_minor_units": "10000",
+      "delta_minor_units": "10000",
+      "status": "ambiguous_duplicate"
+    },
+    {
+      "left_records": [
+        8
+      ],
+      "right_records": [
+        6
+      ],
+      "left_minor_units": "-1500",
+      "right_minor_units": "-1500",
+      "delta_minor_units": "0",
+      "status": "matched",
+      "date_delta_days": 0
+    },
+    {
+      "left_records": [],
+      "right_records": [
+        7
+      ],
+      "left_minor_units": "0",
+      "right_minor_units": "2000",
+      "delta_minor_units": "-2000",
+      "status": "right_only"
+    }
+  ],
+  "summary": {
+    "group_counts": {
+      "ambiguous_duplicate": 1,
+      "amount_mismatch": 1,
+      "date_mismatch": 1,
+      "left_only": 1,
+      "matched": 2,
+      "right_only": 1
+    },
+    "left_total_minor_units": "72500",
+    "right_total_minor_units": "55000",
+    "gap_minor_units": "17500",
+    "gap_contributions_minor_units": {
+      "ambiguous_duplicate": "10000",
+      "amount_mismatch": "500",
+      "date_mismatch": "0",
+      "left_only": "9000",
+      "matched": "0",
+      "right_only": "-2000"
+    },
+    "conservation_verified": true
+  }
+}

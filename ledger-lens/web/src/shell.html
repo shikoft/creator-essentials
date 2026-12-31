@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3f5ef">
+<title>Ledger Lens — Đối soát CSV | Shiko Works</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<a class="skip" href="#workbench">Bỏ qua đến công cụ</a>
+<header class="topbar">
+  <div class="wrap nav">
+    <div class="brand"><div class="brandmark" aria-hidden="true"><span></span><span></span><span></span></div><span>shiko<span class="brand-dot">.</span>works</span></div>
+    <nav aria-label="Điều hướng trang"><a href="#workbench">Công cụ</a><a href="#guide">Hướng dẫn</a></nav>
+    <span class="privacy-tag"><span class="signal" aria-hidden="true"></span> Chạy trên thiết bị của bạn</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow"><span class="tiny-label">01</span> DATA TOOLS / LEDGER LENS</p>
+      <h1>Đối soát rõ từng<br class="desktop-break"> <em>khoản chênh lệch.</em></h1>
+      <p class="lede">So sánh hai bảng giao dịch CSV, tìm mã trùng, sai số tiền, thiếu giao dịch và ngày không khớp. Không cần đưa dữ liệu khách hàng lên máy chủ.</p>
+      <div class="hero-actions">
+        <button type="button" class="primary" id="demo">Chạy dữ liệu mẫu <span aria-hidden="true">↗</span></button>
+        <a class="secondary-link" href="#workbench">Dùng CSV của mình <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <aside class="hero-aside" aria-label="Các nguyên tắc của Ledger Lens">
+      <div class="aside-title">ĐÚNG ĐẾN TỪNG ĐƠN VỊ</div>
+      <div class="comparison" aria-hidden="true">
+        <div class="mini-ledger"><span>Bảng A</span><i></i><i></i><i class="accent"></i><i></i></div>
+        <span class="compare-symbol">↔</span>
+        <div class="mini-ledger"><span>Bảng B</span><i></i><i class="accent-warm"></i><i></i><i></i></div>
+      </div>
+      <div class="feature-divider"></div>
+      <div class="feature-line"><span class="marker">01</span><div><strong>Tính toán chính xác</strong><span>Không làm tròn số liệu tiền.</span></div></div>
+      <div class="feature-line"><span class="marker">02</span><div><strong>Không tự ghép mã trùng</strong><span>Chỉ chỉ ra dòng cần kiểm tra.</span></div></div>
+      <div class="feature-line"><span class="marker">03</span><div><strong>Không tải dữ liệu lên mạng</strong><span>File gốc không bị chỉnh sửa.</span></div></div>
+    </aside>
+  </section>
+
+  <section id="workbench" class="workbench" aria-labelledby="work-title">
+    <div class="section-head"><div><p class="eyebrow">WORKBENCH</p><h2 id="work-title">Bắt đầu đối soát</h2></div><button type="button" id="reset" class="quiet">Đặt lại</button></div>
+    <p class="muted intro">Chọn hai bảng cùng dùng một mã định danh giao dịch, cùng loại tiền và cùng quy ước dấu âm/dương.</p>
+    <div class="input-grid">
+      <section class="file-panel" aria-labelledby="left-title">
+        <div class="file-title"><span class="circle left-circle" aria-hidden="true">A</span><div><h3 id="left-title">Bảng gốc</h3><p>Sổ bán hàng, sổ kế toán hoặc bảng đối chiếu</p></div></div>
+        <div class="upload"><label for="left-file">Chọn CSV bảng A</label><input type="file" id="left-file" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="left-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
+        <label class="field">Dấu phân tách<select id="left-delimiter"><option value="comma">Dấu phẩy (,)</option><option value="semicolon">Dấu chấm phẩy (;)</option><option value="tab">Tab</option></select></label>
+        <fieldset id="left-mapping" disabled><legend>Ánh xạ cột</legend><div class="mapping-grid">
+          <label class="field">Mã giao dịch<select id="left-key"><option value="">Chọn cột</option></select></label>
+          <label class="field">Số tiền<select id="left-amount"><option value="">Chọn cột</option></select></label>
+          <label class="field">Ngày<select id="left-date"><option value="">Chọn cột</option></select></label>
+        </div></fieldset>
+        <p class="error-text" id="left-error" role="alert" hidden></p>
+      </section>
+      <section class="file-panel" aria-labelledby="right-title">
+        <div class="file-title"><span class="circle right-circle" aria-hidden="true">B</span><div><h3 id="right-title">Bảng đối chiếu</h3><p>Báo cáo thanh toán hoặc bảng giao dịch thứ hai</p></div></div>
+        <div class="upload"><label for="right-file">Chọn CSV bảng B</label><input type="file" id="right-file" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="right-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
+        <label class="field">Dấu phân tách<select id="right-delimiter"><option value="comma">Dấu phẩy (,)</option><option value="semicolon">Dấu chấm phẩy (;)</option><option value="tab">Tab</option></select></label>
+        <fieldset id="right-mapping" disabled><legend>Ánh xạ cột</legend><div class="mapping-grid">
+          <label class="field">Mã giao dịch<select id="right-key"><option value="">Chọn cột</option></select></label>
+          <label class="field">Số tiền<select id="right-amount"><option value="">Chọn cột</option></select></label>
+          <label class="field">Ngày<select id="right-date"><option value="">Chọn cột</option></select></label>
+        </div></fieldset>
+        <p class="error-text" id="right-error" role="alert" hidden></p>
+      </section>
+    </div>
+    <div class="settings">
+      <div class="settings-grid">
+        <label class="field" for="scale">Số chữ số thập phân <select id="scale"><option value="0">0 — VND (số nguyên)</option><option value="1">1</option><option value="2" selected>2 — ví dụ USD, EUR</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+        <label class="field" for="date-window">Chấp nhận lệch ngày (0–366)<input id="date-window" type="number" min="0" max="366" value="0" step="1" inputmode="numeric"></label>
+        <label class="toggle"><input type="checkbox" id="include-keys"><span><strong>Thêm mã giao dịch vào báo cáo</strong><small>Mặc định ẩn để bảo vệ thông tin. Chỉ bật khi cần.</small></span></label>
+      </div>
+      <div class="run-row"><p id="run-note" role="status">Chọn đủ hai bảng và cột trước khi chạy.</p><button class="primary" id="run" type="button" disabled>Đối soát ngay <span aria-hidden="true">→</span></button></div>
+      <p id="run-error" class="error-text" role="alert" hidden></p>
+    </div>
+  </section>
+  <section id="results" hidden aria-labelledby="results-title" tabindex="-1">
+    <div class="section-head results-head"><div><p class="eyebrow">KẾT QUẢ</p><h2 id="results-title">Báo cáo đối soát</h2></div><button id="download" class="outline" type="button">Tải báo cáo JSON <span aria-hidden="true">↓</span></button></div>
+    <article id="summary-status" class="status-banner" aria-live="polite"><div class="status-icon" aria-hidden="true" id="summary-icon"></div><div><h3 id="status-title"></h3><p id="status-copy"></p></div></article>
+    <div id="invalid-panel" hidden>
+      <p class="muted">Không thể tính tổng khi một bản ghi không hợp lệ. Sửa dữ liệu gốc; sau đó chọn lại file và chạy lại.</p>
+      <ul id="error-list" class="invalid-list"></ul><p class="muted" id="error-more"></p>
+    </div>
+    <div id="valid-panel" hidden>
+      <div class="stats-grid">
+        <div class="stat"><p>Tổng bảng A</p><strong id="left-total"></strong><small id="left-count"></small></div>
+        <div class="stat"><p>Tổng bảng B</p><strong id="right-total"></strong><small id="right-count"></small></div>
+        <div class="stat emphasis"><p>Chênh lệch A − B</p><strong id="gap-total"></strong><small>Giá trị có dấu</small></div>
+        <div class="stat"><p>Nhóm cần kiểm tra</p><strong id="review-count"></strong><small id="group-count"></small></div>
+      </div>
+      <div class="report-grid">
+        <article class="report-card" aria-labelledby="contribution-title">
+          <div class="report-card-head"><h3 id="contribution-title">Chênh lệch theo nguyên nhân</h3><span id="conservation" class="verified"></span></div>
+          <p class="muted">Tổng đóng góp của tất cả nhóm bằng A − B. Một nhóm lệch ngày có thể đóng góp 0 dù vẫn cần kiểm tra.</p>
+          <div id="contributions" class="contributions"></div>
+        </article>
+        <article class="report-card guide-card">
+          <h3>Đọc báo cáo</h3><p>Mã giao dịch chỉ được ghép khi xuất hiện đúng một lần ở mỗi bảng. Dòng trùng không được tự động xóa.</p>
+          <dl><dt>A − B dương</dt><dd>Số tiền bảng A lớn hơn bảng B.</dd><dt>A − B âm</dt><dd>Số tiền bảng B lớn hơn bảng A.</dd><dt>Số bản ghi</dt><dd>Tính tiêu đề là 1; không phải dòng vật lý khi ô chứa xuống hàng.</dd></dl>
+        </article>
+      </div>
+      <article class="detail-card">
+        <div class="detail-head"><div><h3>Từng nhóm giao dịch</h3><p class="muted">Đối chiếu số bản ghi với CSV gốc. Mở từng nhóm để xem ngày và khóa (nếu đã bật).</p></div>
+          <label class="field">Lọc nhóm<select id="filter"><option value="review">Cần kiểm tra</option><option value="all">Tất cả</option></select></label></div>
+        <div class="table-scroll" tabindex="0" aria-label="Bảng chi tiết có thể cuộn ngang"><table><caption class="sr-only">Nhóm giao dịch và chênh lệch</caption><thead><tr><th scope="col">Trạng thái</th><th scope="col">Bản ghi A / B</th><th scope="col">Số tiền A</th><th scope="col">Số tiền B</th><th scope="col">Chênh lệch</th><th scope="col">Chi tiết</th></tr></thead><tbody id="detail-body"></tbody></table></div>
+        <div class="page-row"><p id="page-summary" role="status"></p><div><button type="button" class="quiet" id="previous" aria-label="Trang trước">← Trước</button><button type="button" class="quiet" id="next" aria-label="Trang sau">Sau →</button></div></div>
+      </article>
+      <p class="caution">Số dư bằng nhau không đồng nghĩa mọi giao dịch đã đúng. Kết quả là bằng chứng đối chiếu cục bộ, không phải chứng từ kế toán hay xác nhận thanh toán.</p>
+    </div>
+  </section>
+  <section id="guide" class="guide" aria-labelledby="guide-title">
+    <div><p class="eyebrow">HƯỚNG DẪN</p><h2 id="guide-title">Chuẩn bị file đúng.</h2><p class="muted">Bảng có tiêu đề, UTF-8, cùng mã giao dịch.</p><pre aria-label="Mẫu CSV">reference,amount,date
+INV-001,125.00,2026-12-01
+INV-002,250.00,2026-12-02</pre></div>
+    <div class="guide-steps"><details open><summary>File nào được hỗ trợ?</summary><p>CSV UTF-8 hoặc UTF-8 BOM; dấu phẩy, chấm phẩy hoặc tab. Mỗi bảng tối đa 16 MiB, 100.000 bản ghi, 500 cột, 1 triệu ký tự UTF-16 trong mỗi ô. XLSX không được hỗ trợ.</p></details>
+      <details><summary>Cột số tiền và ngày cần định dạng gì?</summary><p>Số tiền có dấu âm/dương, tối đa 18 chữ số phần nguyên, không phân cách hàng nghìn, không ký hiệu tiền. Dùng dấu chấm cho phần thập phân. Ngày YYYY-MM-DD. Không quy đổi tiền tệ.</p></details>
+      <details><summary>File và báo cáo có được tải lên mạng không?</summary><p>Không. JavaScript đọc file đã chọn trên trình duyệt, không gửi lên máy chủ. Báo cáo tải xuống là JSON cục bộ; mặc định không chứa mã giao dịch nhưng vẫn có số tiền và số bản ghi nhạy cảm. Dùng Đặt lại để bỏ dữ liệu khỏi giao diện.</p></details>
+      <details><summary>Khi nào không nên dùng Ledger Lens?</summary><p>Khi hai bảng chưa có mã giao dịch chung, cần ghép gần đúng, chia tiền vào nhiều giao dịch, đổi tiền tệ, hoặc xác nhận số dư ngân hàng. Công cụ không sửa file gốc, không truy cập ngân hàng và không thay thế kiểm tra kế toán.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap footer"><div><strong>shiko<span class="brand-dot">.</span>works</strong><p>Ledger Lens · v1.0.0 · MIT</p></div><p>Không tài khoản. Không thư viện bên thứ ba. Không theo dõi.</p><a href="#workbench">Về đầu công cụ ↑</a></div></footer>
+<script>/*__CORE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

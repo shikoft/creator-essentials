@@ -1,0 +1,8 @@
+# Ledger Lens Web v1.0.0 — actual verification
+
+Environment: Linux x86-64, Node v24.24.0, Python-executed original Ledger Lens CLI v1.0.0.
+
+- **14/14 Node test methods PASS**; includes twelve seeded differential fixture sets plus explicit comparisons against actual Python CLI. Example report deeply matches prior checked CLI JSON. Tests cover exact BigInt arithmetic with 18 whole + 6 fractional digits, signed and zero amounts, 0–6 scale, date validity/tolerance including year 0001, comma/semicolon/tab and UTF-8/BOM, quoted CRLF/doubled quotes, malformed CSV, invalid fields, duplicate ambiguity with zero total gap, codepoint order and ID case/zero, required headers, report raw-key opt-in/redaction, oversized rows/columns/cells/bytes, and hash-only CSP.
+- Synthetic volume benchmark, **50,000 records per side, 100,000 total**: 794.508 ms in one observed Node run for parsing and reconciliation, 49,500 matched, 500 amount mismatches, exact gap −500 minor units, conservation flag true. This is a Node engine observation, **not** browser rendering performance.
+- Browser UI test source is supplied with desktop/mobile viewport checks, actual local file input and browser download, XSS-literal drill-down, error and pagination test cases. In this execution environment Chromium launch failed (wrapper linked to missing executable); therefore no browser UI, screenshot, download interaction, keyboard, layout or network-request checks were claimed as passed. These await actual private preview/browser verification.
+- No customer records, paid services, banking integration, external packages at runtime or live site edits. Browser app has no guarantee of accounting correctness or import authorization.

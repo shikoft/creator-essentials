@@ -1,0 +1,8 @@
+reference,amount,date,description
+INV-001,125.00,2026-12-01,Office supplies
+INV-002,250.00,2026-12-02,Customer invoice
+INV-003,75.00,2026-12-03,Customer invoice
+INV-004,90.00,2026-12-04,Customer invoice
+INV-005,100.00,2026-12-05,Customer invoice
+INV-005,100.00,2026-12-05,Repeated entry
+INV-006,-15.00,2026-12-06,Refund
