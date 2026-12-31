@@ -1,11 +1,11 @@
 # Config Contract Guard
-**v1.0.0 · Local developer tool · Zero dependencies**
+**v1.0.1 · Local developer tool · Zero dependencies**
 
 Catch deployment configuration drift before your app starts. Compare a version-controlled dotenv example with a local dotenv file. Fail on missing required keys, unexpectedly empty values, or undeclared keys. No literal value or malformed input text is printed.
 
 ## Quick start
 
-Requires Python 3.10+ (tested with 3.12.16 on Linux; not yet verified on Windows or macOS). No installation or network access.
+Requires Python 3.10+ (tested with 3.12.16 on Linux; not yet verified on Windows or macOS). No installation or network access. Contract and target must be separate physical files; accidental aliases such as hardlinks or symlinks to the same file are refused.
 
 From the extracted product directory:
 

@@ -53,6 +53,17 @@ class PreflightTests(unittest.TestCase):
   self.baseline();self.write("asset.bin",b"version https://git-lfs.github.com/spec/v1\noid sha256:"+b"0"*64+b"\nsize 2048\n");self.git("add","asset.bin");p,r=self.run_scan();self.assertEqual(p.returncode,1);self.assertTrue(any(f["kind"]=="lfs_pointer_review_required" for f in r["findings"]))
  def test_staged_blob_not_scanned(self):
   self.baseline();self.write("settings.txt",b'password="synthetic-only-staged"\n');self.git("add","settings.txt");self.write("settings.txt",b"safe current file\n");p,r=self.run_scan();self.assertEqual(p.returncode,0);self.assertNotIn("synthetic-only-staged",p.stdout)
+  m=r["index_byte_match"];self.assertEqual(m["mismatched_regular_files"],1);self.assertEqual(m["mismatches"][0]["path_id"],hashlib.sha256(b"settings.txt").hexdigest()[:16])
+  p,r=self.run_scan(None,"--require-index-match");self.assertEqual(p.returncode,2);self.assertEqual(r["status"],"incomplete");self.assertNotIn("synthetic-only-staged",p.stdout+p.stderr)
+ def test_strict_index_match_clean(self):
+  self.baseline();p,r=self.run_scan(None,"--require-index-match");self.assertEqual(p.returncode,0);self.assertEqual(r["index_byte_match"]["checked_regular_files"],3);self.assertEqual(r["index_byte_match"]["mismatched_regular_files"],0)
+ def test_strict_index_binary_mismatch(self):
+  self.baseline();self.write("binary.bin",b"\0a");self.git("add","binary.bin");self.write("binary.bin",b"\0b")
+  p,r=self.run_scan(None,"--require-index-match");self.assertEqual(p.returncode,2);self.assertEqual(r["index_byte_match"]["mismatched_regular_files"],1)
+ def test_index_raw_bytes_intentionally_ignore_filters(self):
+  self.baseline();self.write(".gitattributes",b"*.txt text eol=crlf\n");self.write("line.txt",b"hello\r\n");self.git("add",".")
+  p,r=self.run_scan(None,"--require-index-match");self.assertEqual(p.returncode,2);self.assertEqual(r["index_byte_match"]["mismatched_regular_files"],1)
+
  def test_content_budget_incomplete(self):
   self.baseline();self.write("a.txt",b"x"*(700*1024));self.write("b.txt",b"y"*(700*1024));self.git("add",".");p,r=self.run_scan(None,"--total-mib","1");self.assertEqual(p.returncode,2);self.assertGreater(r["skipped"].get("total_content_limit",0),0)
  def test_pattern_redaction_multiline(self):

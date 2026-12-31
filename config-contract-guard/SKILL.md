@@ -1,6 +1,9 @@
 ---
 name: config-contract-guard
 description: Compare a local dotenv file against an example key contract to find missing, empty, duplicate, malformed, or undeclared environment assignments without disclosing literal values. Use for config drift and preflight checks, not live credential validation.
+license: MIT
+metadata:
+  version: "1.0.1"
 ---
 
 # Config Contract Guard

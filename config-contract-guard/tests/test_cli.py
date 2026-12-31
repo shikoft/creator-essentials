@@ -1,5 +1,6 @@
 """Black-box integration tests; no network or real credentials."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,30 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/config_contract_guard.py"
 
 class GuardTests(unittest.TestCase):
+    def test_self_comparison_is_not_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "single.env"
+            source.write_text("TOKEN=synthetic-placeholder\n", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(source)],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stdout)["reason"], "contract_and_target_same_file")
+            self.assertNotIn("synthetic-placeholder", result.stdout)
+
+    def test_hardlink_alias_is_not_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "contract.env"
+            target = Path(tmp) / "target.env"
+            source.write_text("TOKEN=synthetic-placeholder\n", encoding="utf-8")
+            try:
+                os.link(source, target)
+            except OSError:
+                self.skipTest("hardlinks not supported")
+            result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(target)],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stdout)["reason"], "contract_and_target_same_file")
+
     def run_cli(self, contract, target, *args):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

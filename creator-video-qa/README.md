@@ -1,4 +1,4 @@
-# Creator Video QA v1.0.1
+# Creator Video QA v1.0.2
 
 Free, offline export checks for Codex, other coding agents, and creators. A single Python helper combines FFmpeg measurements, full decoding, freeze/silence review hints and unlabeled representative images. It never modifies or uploads the input video.
 
@@ -10,7 +10,7 @@ A render marked “complete” can still have the wrong dimensions or FPS, missi
 
 - Python 3.9 or later (standard library only; no pip packages).
 - FFmpeg and ffprobe in your PATH, with the standard `freezedetect`, `silencedetect`, `scale`, `tile` filters and a JPEG encoder. Most regular FFmpeg builds include them. Use the official [FFmpeg download page](https://ffmpeg.org/download.html) for installation options for your OS.
-- A self-contained local video you have permission to inspect. No online URLs or playlists. No API key, account, Internet access, or subscription required.
+- A self-contained local video you have permission to inspect. No online URLs or playlists. Detected container must be MOV/MP4, Matroska/WebM, AVI, MPEG-TS/PS, FLV, ASF, or Ogg. This allowlist limits demuxers; it is not a security sandbox for hostile media. Other containers should be converted using trusted software first. No API key, account, Internet access, or subscription required.
 
 Check your setup in a terminal:
 

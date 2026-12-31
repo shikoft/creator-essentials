@@ -37,8 +37,8 @@ def index_entries(root):
  for record in git(root,"ls-files","--stage","-z","--").split(b"\0"):
   if not record:continue
   metadata,path=record.split(b"\t",1)
-  mode,_,stage=metadata.split()
-  entries.setdefault(path,[]).append((mode,stage))
+  mode,oid,stage=metadata.split()
+  entries.setdefault(path,[]).append((mode,stage,oid))
  return entries
 def identifier(raw_path,number):
  return {"file_number":number,"path_id":hashlib.sha256(raw_path).hexdigest()[:16]}
@@ -74,9 +74,10 @@ def bounded_read(path,limit):
    fd=None;return stream.read(limit+1)
  finally:
   if fd is not None:os.close(fd)
-def scan(root,large_limit,content_limit,total_limit):
+def scan(root,large_limit,content_limit,total_limit,require_index_match=False):
  entries=index_entries(root);findings=[];skipped={};read_files=read_bytes=test_files=eligible=0
  readme_present=license_present=False;incomplete=False
+ index_checked=0;index_mismatches=[];index_unchecked=0
  def skip(reason):skipped[reason]=skipped.get(reason,0)+1
  def add(kind,file_id=None,**extra):
   item={"kind":kind}
@@ -113,6 +114,14 @@ def scan(root,large_limit,content_limit,total_limit):
    if size+1>remaining:skip("total_content_limit");incomplete=True;continue
    limit=min(content_limit,remaining-1);data=bounded_read(path,limit);read_bytes+=len(data)
    if len(data)>limit:skip("file_grew_during_scan");incomplete=True;continue
+   # Compare only already-authorized, bounded bytes with the index object ID.
+   # No staged object is opened, no filters or project code are invoked.
+   oid=stages[0][2]
+   if len(oid) in (40,64):
+    digest=hashlib.new("sha1" if len(oid)==40 else "sha256")
+    digest.update(b"blob "+str(len(data)).encode("ascii")+b"\0");digest.update(data)
+    index_checked+=1
+    if digest.hexdigest().encode("ascii")!=oid:index_mismatches.append(fid)
    if b"\0" in data:skip("binary_or_non_utf8_encoding");continue
    try:decoded=data.decode("utf-8-sig")
    except UnicodeDecodeError:skip("binary_or_non_utf8_encoding");continue
@@ -125,10 +134,12 @@ def scan(root,large_limit,content_limit,total_limit):
     match=pattern.search(data)
     if match:add(kind,fid,line=data.count(b"\n",0,match.start())+1)
   except OSError:skip("unreadable");add("unreadable",fid);incomplete=True
+ index_unchecked=eligible-index_checked
+ if require_index_match and (index_mismatches or index_unchecked):incomplete=True
  if not readme_present:add("missing_root_readme")
  if not license_present:add("missing_root_license")
  if not test_files:add("no_conventional_test_filename_evidence")
- return {"scope":"tracked working-tree regular files only; offline","status":"incomplete" if incomplete else "findings" if findings else "no_findings_within_scope","unique_index_paths":len(entries),"eligible_regular_files":eligible,"text_files_content_scanned":read_files,"bytes_read":read_bytes,"conventional_test_filename_count":test_files,"root_readme_name_present":readme_present,"root_license_name_present":license_present,"skipped":skipped,"findings":findings,"tests_executed":False,"security_guarantee":False},2 if incomplete else 1 if findings else 0
+ return {"scope":"tracked working-tree regular files only; offline","status":"incomplete" if incomplete else "findings" if findings else "no_findings_within_scope","unique_index_paths":len(entries),"eligible_regular_files":eligible,"text_files_content_scanned":read_files,"bytes_read":read_bytes,"conventional_test_filename_count":test_files,"root_readme_name_present":readme_present,"root_license_name_present":license_present,"skipped":skipped,"findings":findings,"tests_executed":False,"security_guarantee":False,"index_byte_match":{"required":require_index_match,"checked_regular_files":index_checked,"unchecked_eligible_files":index_unchecked,"mismatched_regular_files":len(index_mismatches),"mismatches":index_mismatches,"note":"Raw working-tree bytes vs stage-0 object IDs; filters/line ending normalization can differ. Staged content not read."}},2 if incomplete else 1 if findings else 0
 def bounded_number(low,high):
  def parse(value):
   n=int(value)
@@ -136,9 +147,9 @@ def bounded_number(low,high):
   return n
  return parse
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",required=True,help="Exact Git working-tree root");p.add_argument("--large-mib",type=bounded_number(1,1024),default=10);p.add_argument("--content-mib",type=bounded_number(1,16),default=1);p.add_argument("--total-mib",type=bounded_number(1,512),default=64);a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",required=True,help="Exact Git working-tree root");p.add_argument("--large-mib",type=bounded_number(1,1024),default=10);p.add_argument("--content-mib",type=bounded_number(1,16),default=1);p.add_argument("--total-mib",type=bounded_number(1,512),default=64);p.add_argument("--require-index-match",action="store_true",help="Return incomplete (2) when checked working-tree bytes differ from stage-0 IDs; exact raw-byte check, does not invoke Git filters");p.add_argument("--version",action="version",version="Release Preflight 1.0.2");a=p.parse_args()
  try:
-  root=verify_root(a.root);report,code=scan(root,a.large_mib*MIB,a.content_mib*MIB,a.total_mib*MIB)
+  root=verify_root(a.root);report,code=scan(root,a.large_mib*MIB,a.content_mib*MIB,a.total_mib*MIB,a.require_index_match)
  except (OSError,ValueError,subprocess.SubprocessError):
   report={"status":"error","reason":"Git unavailable, invalid root, unsupported Git layout/config, or scan error","security_guarantee":False};code=2
  print(json.dumps(report,indent=2,ensure_ascii=True));return code

@@ -80,8 +80,14 @@ def main(argv=None):
     p.add_argument("--optional", action="append", default=[], metavar="KEY")
     p.add_argument("--allow-empty", action="append", default=[], metavar="KEY")
     p.add_argument("--allow-extra", action="store_true")
-    p.add_argument("--version", action="version", version="Config Contract Guard 1.0.0")
+    p.add_argument("--version", action="version", version="Config Contract Guard 1.0.1")
     a = p.parse_args(argv)
+    # Reject accidental self-comparison, including path/symlink/hardlink aliases.
+    try:
+        if a.contract.samefile(a.target):
+            return emit({"status":"error","reason":"contract_and_target_same_file"}, 2)
+    except OSError:
+        pass  # Existing read checks report which input could not be read.
     parsed = {}
     for label, path in (("contract", a.contract), ("target", a.target)):
         try:

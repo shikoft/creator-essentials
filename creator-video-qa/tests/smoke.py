@@ -62,6 +62,28 @@ class VideoQA(unittest.TestCase):
         self.assertTrue((out / "contact-sheet.jpg").stat().st_size > 0)
         self.assertTrue(all((out / f["file"]).stat().st_size > 0 for f in report["checks"]["samples"]["frames"]))
 
+    def test_disguised_concat_refused_in_both_modes(self):
+        disguised = self.root / "not-a-playlist.mp4"
+        disguised.write_text("ffconcat version 1.0\nfile 'silent.mp4'\n", encoding="utf-8")
+        for mode, opts in (("metadata", ["--metadata-only"]), ("full", [])):
+            result, _, report = self.invoke(disguised, "disguised-" + mode, *opts)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertEqual(report["status"], "probe_failed")
+            self.assertIsNone(report["media"])
+
+    def test_remuxed_matroska(self):
+        source = self.root / "remux.mkv"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(self.silent),
+                        "-c", "copy", str(source)], check=True, timeout=30)
+        result, _, report = self.invoke(source, "mkv", "--samples", "1")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(report["checks"]["decode"]["status"], "pass")
+
+    def test_version(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "--version"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.strip(), "1.0.2")
+
     def test_missing_input(self):
         result, out, report = self.invoke(self.root / "does-not-exist.mp4", "missing")
         self.assertEqual(result.returncode, 2)

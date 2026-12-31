@@ -10,10 +10,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 BLOCKED_SUFFIXES = {".m3u", ".m3u8", ".ffconcat", ".sdp", ".mpd", ".pls"}
 FFMPEG_HEAD = ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe"]
+# Constrain input by detected demuxer, not just filename extension. Exclude
+# playlist and reference formats even if disguised with another suffix.
+MEDIA_FORMATS = "mov,matroska,avi,mpegts,mpeg,flv,asf,ogg"
+MEDIA_HEAD = FFMPEG_HEAD + ["-format_whitelist", MEDIA_FORMATS]
 
 
 def number(value):
@@ -273,7 +277,7 @@ def extract_samples(ffmpeg, source, out, index, duration, count, display, timeou
     for time in times:
         pos = len(frames) + 1
         filename = directory / f"frame-{pos:02d}.jpg"
-        rc, _, err = run(ffmpeg, [*FFMPEG_HEAD, "-v", "error", "-ss", f"{time:.6f}",
+        rc, _, err = run(ffmpeg, [*MEDIA_HEAD, "-v", "error", "-ss", f"{time:.6f}",
                                   "-i", str(source), "-map", f"0:{index}", "-an", "-sn", "-dn",
                                   "-frames:v", "1", "-vf",
                                   "scale=w='max(2,trunc(min(480,480*dar)/2)*2)':h='max(2,trunc(min(480,480/dar)/2)*2)',setsar=1",
@@ -369,7 +373,7 @@ def main(argv=None):
                            "Sample times are approximate requested seeks; evenly spaced images may miss brief glitches.",
                            "No timestamps or labels are drawn on exported images; use report.json for the mapping."]}
     code, output, err = run(ffprobe, ["-v", "error", "-protocol_whitelist", "file,pipe",
-                                    "-show_format", "-show_streams", "-of", "json",
+                                    "-format_whitelist", MEDIA_FORMATS, "-show_format", "-show_streams", "-of", "json",
                                     str(source)], args.timeout)
     if code:
         report["status"] = "probe_failed"
@@ -424,7 +428,7 @@ def main(argv=None):
         report["status"] = "requirements_failed" if req_fail else "metadata_only"
         return finish(report, out, 1 if req_fail else (2 if req_unknown else 0))
 
-    rc, progress, err = run(ffmpeg, [*FFMPEG_HEAD, "-v", "error", "-xerror", "-i", str(source),
+    rc, progress, err = run(ffmpeg, [*MEDIA_HEAD, "-v", "error", "-xerror", "-i", str(source),
                               "-map", f"0:{v['index']}", "-map", "0:a?", "-sn", "-dn",
                               "-progress", "pipe:1", "-f", "null", "-"], args.timeout)
     frames = re.findall(r"(?m)^frame=\s*(\d+)\s*$", progress)
@@ -447,7 +451,7 @@ def main(argv=None):
         return finish(report, out, 2 if rc in (124, 125) else 1)
 
     video_duration = v["duration_seconds"] if v["duration_seconds"] and v["duration_seconds"] > 0 else None
-    scan_code, _, scan_err = run(ffmpeg, [*FFMPEG_HEAD, "-loglevel", "info", "-i", str(source),
+    scan_code, _, scan_err = run(ffmpeg, [*MEDIA_HEAD, "-loglevel", "info", "-i", str(source),
                                          "-map", f"0:{v['index']}", "-an", "-sn", "-dn", "-vf",
                                          f"setpts=PTS-STARTPTS,freezedetect=n={args.freeze_db:g}dB:d={args.freeze_seconds:g}",
                                          "-f", "null", "-"], args.timeout)
@@ -457,7 +461,7 @@ def main(argv=None):
                          "error": (diagnostic(scan_err, source, out) or f"FFmpeg returned {scan_code}") if scan_code else None}
     if audio:
         audio_duration = number(audio.get("duration"))
-        scan_code, _, scan_err = run(ffmpeg, [*FFMPEG_HEAD, "-loglevel", "info", "-i", str(source),
+        scan_code, _, scan_err = run(ffmpeg, [*MEDIA_HEAD, "-loglevel", "info", "-i", str(source),
                                              "-map", f"0:{audio['index']}", "-vn", "-sn", "-dn", "-af",
                                              f"asetpts=PTS-STARTPTS,silencedetect=n={args.silence_db:g}dB:d={args.silence_seconds:g}",
                                              "-f", "null", "-"], args.timeout)
