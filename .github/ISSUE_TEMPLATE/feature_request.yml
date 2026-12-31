@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a useful test case, improvement, or new free skill.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Give a concrete, non-private example.
+    validations:
+      required: true
+  - type: textarea
+    id: desired
+    attributes:
+      label: What would a useful outcome look like?
+    validations:
+      required: true

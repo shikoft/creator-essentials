@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem with a Creator Essentials skill.
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options:
+        - Frontend Form QA
+        - Release Preflight
+        - Creator Video QA
+        - Subtitle Timing QA
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version and platform
+      description: For example, 1.0.2 / Windows 11 / Python 3.10
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal synthetic reproduction
+      description: Include the command, expected behavior, and a minimal fake input. Do not share private data, passwords, tokens, or media.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: Paste only redacted output or a screenshot that contains no private information.
+    validations:
+      required: true
