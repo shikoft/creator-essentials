@@ -1,0 +1,1008 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": "1.0.1",
+  "contractSha256": "6649cd04a826ada8dac38968adf56b05bf95ff714f71c9f242465571b0839bfc",
+  "contractInterpretation": "strict JSON types; no normalization or coercion",
+  "caseCount": 52,
+  "cases": [
+    {
+      "id": "baseline",
+      "kind": "valid",
+      "field": null,
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "all-optionals-omitted",
+      "kind": "valid",
+      "field": null,
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:omitted",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "required",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "required"
+        }
+      ],
+      "payload": {
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:null",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "null",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "null"
+        }
+      ],
+      "payload": {
+        "displayName": null,
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:wrong-type",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": 123,
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:length-min",
+      "kind": "valid",
+      "field": "displayName",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:length-max",
+      "kind": "valid",
+      "field": "displayName",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:length-below",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "minLength",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "minLength"
+        }
+      ],
+      "payload": {
+        "displayName": "x",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:length-above",
+      "kind": "invalid",
+      "field": "displayName",
+      "rule": "maxLength",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "displayName",
+          "rule": "maxLength"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "displayName:unicode",
+      "kind": "valid",
+      "field": "displayName",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "\u00e9\u754c\ud83d\ude42",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:omitted",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "required",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "required"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:null",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "null",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "null"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": null,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:wrong-type",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": "123",
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:boolean-not-number",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": true,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:empty-string-not-number",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": "",
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:fraction",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 1.5,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:min",
+      "kind": "valid",
+      "field": "age",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:min-outside",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "min",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "min"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 17,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:max",
+      "kind": "valid",
+      "field": "age",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 120,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "age:max-outside",
+      "kind": "invalid",
+      "field": "age",
+      "rule": "max",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "age",
+          "rule": "max"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 121,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:omitted",
+      "kind": "valid",
+      "field": "score",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:null",
+      "kind": "invalid",
+      "field": "score",
+      "rule": "null",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "score",
+          "rule": "null"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": null,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:wrong-type",
+      "kind": "invalid",
+      "field": "score",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "score",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": "123",
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:boolean-not-number",
+      "kind": "invalid",
+      "field": "score",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "score",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": true,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:empty-string-not-number",
+      "kind": "invalid",
+      "field": "score",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "score",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": "",
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:min",
+      "kind": "valid",
+      "field": "score",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:min-outside",
+      "kind": "invalid",
+      "field": "score",
+      "rule": "min",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "score",
+          "rule": "min"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": -5e-324,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:max",
+      "kind": "valid",
+      "field": "score",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 10,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:max-outside",
+      "kind": "invalid",
+      "field": "score",
+      "rule": "max",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "score",
+          "rule": "max"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 10.000000000000002,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "score:fraction-valid",
+      "kind": "valid",
+      "field": "score",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0.5,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:omitted",
+      "kind": "valid",
+      "field": "newsletter",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:null",
+      "kind": "invalid",
+      "field": "newsletter",
+      "rule": "null",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "newsletter",
+          "rule": "null"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": null,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:wrong-type",
+      "kind": "invalid",
+      "field": "newsletter",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "newsletter",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": "123",
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:false",
+      "kind": "valid",
+      "field": "newsletter",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": false,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:number-not-boolean",
+      "kind": "invalid",
+      "field": "newsletter",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "newsletter",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": 1,
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:string-true-not-boolean",
+      "kind": "invalid",
+      "field": "newsletter",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "newsletter",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": "true",
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "newsletter:string-false-not-boolean",
+      "kind": "invalid",
+      "field": "newsletter",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "newsletter",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": "false",
+        "theme": "light",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "theme:omitted",
+      "kind": "invalid",
+      "field": "theme",
+      "rule": "required",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "theme",
+          "rule": "required"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "theme:null",
+      "kind": "invalid",
+      "field": "theme",
+      "rule": "null",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "theme",
+          "rule": "null"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": null,
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "theme:wrong-type",
+      "kind": "invalid",
+      "field": "theme",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "theme",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": 123,
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "theme:choice-2",
+      "kind": "valid",
+      "field": "theme",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "dark",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "theme:choice-3",
+      "kind": "valid",
+      "field": "theme",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "system",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "theme:not-in-enum",
+      "kind": "invalid",
+      "field": "theme",
+      "rule": "enum",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "theme",
+          "rule": "enum"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "__not_in_enum__",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "startDate:omitted",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "required",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "required"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light"
+      }
+    },
+    {
+      "id": "startDate:null",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "null",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "null"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": null
+      }
+    },
+    {
+      "id": "startDate:wrong-type",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "type",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "type"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": 123
+      }
+    },
+    {
+      "id": "startDate:invalid-calendar",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "date",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "date"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2025-02-29"
+      }
+    },
+    {
+      "id": "startDate:invalid-format",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "date",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "date"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2026/01/01"
+      }
+    },
+    {
+      "id": "startDate:min",
+      "kind": "valid",
+      "field": "startDate",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2025-01-01"
+      }
+    },
+    {
+      "id": "startDate:min-outside",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "min",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "min"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2024-12-31"
+      }
+    },
+    {
+      "id": "startDate:max",
+      "kind": "valid",
+      "field": "startDate",
+      "rule": null,
+      "expectedContract": "accept",
+      "expectedErrors": [],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2030-12-31"
+      }
+    },
+    {
+      "id": "startDate:max-outside",
+      "kind": "invalid",
+      "field": "startDate",
+      "rule": "max",
+      "expectedContract": "reject",
+      "expectedErrors": [
+        {
+          "field": "startDate",
+          "rule": "max"
+        }
+      ],
+      "payload": {
+        "displayName": "xxxxxx",
+        "age": 18,
+        "score": 0,
+        "newsletter": true,
+        "theme": "light",
+        "startDate": "2031-01-01"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "fields": [
+    {"name":"displayName","type":"string","required":true,"minLength":2,"maxLength":40},
+    {"name":"age","type":"integer","required":true,"min":18,"max":120},
+    {"name":"score","type":"number","required":false,"min":0,"max":10},
+    {"name":"newsletter","type":"boolean","required":false},
+    {"name":"theme","type":"enum","required":true,"values":["light","dark","system"]},
+    {"name":"startDate","type":"date","required":true,"min":"2025-01-01","max":"2030-12-31"}
+  ]
+}
