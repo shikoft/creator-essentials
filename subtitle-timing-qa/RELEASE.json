@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "subtitle-timing-qa",
+  "name": "Subtitle Timing QA",
+  "version": "1.1.1",
+  "previous_version": "1.1.0",
+  "entrypoint": "scripts/subtitle_qa.py",
+  "license": "MIT",
+  "archive": "subtitle-timing-qa-v1.1.1.zip",
+  "verification": "30 ASS + 14 independent CLI methods; 15 SRT groups and adversarial/linear-markup regressions",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

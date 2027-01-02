@@ -1,6 +1,9 @@
 ---
 name: delivery-manifest
 description: Create and verify an offline SHA-256 manifest for a deliverable folder, reporting missing, changed, unexpected and duplicate-content paths plus portability hazards. Use for copied media/client handoff folders, not video-quality inspection, backup, or malware analysis.
+license: MIT
+metadata:
+  version: "1.0.1"
 ---
 
 # Delivery Manifest

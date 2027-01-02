@@ -3,3 +3,26 @@
 .timeline.marked::after{content:'';position:absolute;left:var(--today-left);top:0;bottom:0;border-left:2px solid #008295;z-index:2;pointer-events:none}
 
 [hidden]{display:none!important}.warning{background:#fce8e7;color:#a13030;border-color:#f7c3c3}
+.breadcrumbs{display:flex;justify-content:space-between;gap:10px;margin:0 0 18px;font-size:13px}.breadcrumbs a,footer a{color:#176172;text-decoration:underline;text-underline-offset:3px}
+
+/* Gantt empty cells share a repeating 32px rule instead of 30 DOM nodes per row. */
+.timeline .gantt-track{background:repeating-linear-gradient(to right,transparent 0,transparent 31px,#eef3f5 31px,#eef3f5 32px);border-right:0}
+
+/* Shared Shiko Works UI theme; preserves data key, grid metrics and bar geometry. */
+:root{color:#17284e;background:#fbfaf4;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--accent:#1d55b8;--border:#c8d1e2;--muted:#43536e}
+.logo{background:#1d55b8;border-radius:10px;box-shadow:0 3px 0 #13336f}
+.eyebrow{font-size:12px;letter-spacing:.06em}.primary{background:var(--accent);border-color:var(--accent);box-shadow:0 2px 0 #13336f}
+button{min-height:40px;border-radius:6px;box-shadow:0 2px 0 #dce3f0}
+button:hover:not(:disabled){background:#eaf0fc;border-color:var(--accent);color:#17284e;filter:none}
+button.primary:hover:not(:disabled){background:#164594;color:#fff}
+button:disabled{opacity:.65;cursor:not-allowed;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible,.scroll:focus-visible{outline:3px solid #1756c0;outline-offset:3px}
+.light,.breadcrumbs a,footer a{color:var(--accent)}.notice:not(.warning){background:#eaf0fc;color:#17284e;border-color:#c8d1e2}
+.stat,.panel{border-radius:10px;box-shadow:0 3px 0 #e1e6f1}
+thead,.timeline .head{background:#eaf0fc;color:#17284e}.meter i{background:#1d55b8}.timeline .today{background:#e6efff;box-shadow:inset 2px 0 #1d55b8}.timeline.marked:after{border-left-color:#1d55b8}
+.pill.active{background:#eaf0fc;color:#164594}.bar.active{background:#a8c6ff}.dot.active{background:#6f97e5}
+.timeline .loadCell.has{background:#eaf0fc;color:#164594}
+.dialog-actions .light{background:#fff}
+#toast{background:#17284e}
+@media(max-width:760px){button,input,select{font-size:16px}button.row-action{font-size:13px}.tools button{font-size:13px}.pagination button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

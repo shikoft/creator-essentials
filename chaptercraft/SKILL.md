@@ -1,6 +1,9 @@
 ---
 name: chaptercraft
 description: Validate editor chapter markers and convert a UTF-8 start,title CSV to YouTube-style chapter text with an explicit end-duration check. Use for video descriptions or marker handoffs, not subtitle timing, transcript generation, or automatic video editing.
+license: MIT
+metadata:
+  version: "1.0.1"
 ---
 
 # Chaptercraft

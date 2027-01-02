@@ -44,11 +44,17 @@
     const raw=el("date-window").value;
     return raw!==""?Number(raw):NaN;
   }
+  function likelySameFile(){
+    const a=sides.left,b=sides.right;
+    return !!(a.file&&b.file&&a.text!==null&&a.text===b.text&&a.file.name===b.file.name&&
+      a.file.size===b.file.size&&a.file.lastModified===b.file.lastModified);
+  }
   function syncRun(){
     const valid=validMapping("left")&&validMapping("right")&&Number.isInteger(dayWindow())&&dayWindow()>=0&&dayWindow()<=366;
-    el("run").disabled=!valid;
+    el("run").disabled=!valid||likelySameFile();
     if(!validMapping("left")||!validMapping("right")) text("run-note","Chọn đủ hai bảng và 3 cột khác nhau mỗi bảng.");
     else if(!valid) text("run-note","Nhập giới hạn lệch ngày hợp lệ từ 0 đến 366.");
+    else if(likelySameFile()) text("run-note","Hai file có cùng tên, thời gian sửa và nội dung. Chọn hai bản xuất khác nhau; nếu là hai bản xuất độc lập, đổi tên một file để phân biệt.");
     else text("run-note","Sẵn sàng đối soát cục bộ. Không thay đổi file gốc.");
   }
   function option(value,label=value){
@@ -254,7 +260,13 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   for(const side of ["left","right"]){
-    el(side+"-file").addEventListener("change",e=>{loadFile(side,e.target.files[0]);});
+    el(side+"-file").addEventListener("change",e=>{
+      const selected=e.target.files[0];
+      // Clear the chooser after capturing its File: Chrome otherwise suppresses
+      // change when the user chooses the same path after editing its contents.
+      e.target.value="";
+      if(selected)loadFile(side,selected);
+    });
     el(side+"-delimiter").addEventListener("change",()=>{parseSide(side);});
     for(const k of ["key","amount","date"])el(side+"-"+k).addEventListener("change",()=>{clearReport();syncRun();});
   }

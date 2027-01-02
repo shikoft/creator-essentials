@@ -1,5 +1,5 @@
 # API Snapshot Diff
-**v1.0.0 · Offline JSON regression gate · Zero dependencies**
+**v1.0.1 · Offline JSON regression gate · Zero dependencies**
 
 Compare two previously captured JSON response snapshots in CI or during a refactor. Catch removed fields, type drift, unexpected additions, array length changes and, optionally, changed scalar values. Reports JSON Pointer paths and change types rather than response values.
 
@@ -43,7 +43,7 @@ Exits 0, reports a non-breaking addition. Without `--allow-added-fields`, that a
 | `--mode values` | Includes scalar value comparisons. Literal values are omitted from differences. |
 | `--ignore POINTER` | Ignore an exact documented dynamic field or subtree by RFC 6901 JSON Pointer. Repeatable. |
 | `--allow-added-fields` | Record additions to object fields as non-breaking. Removals/types/array lengths still fail. |
-| `--max-results N` | Report the first N differences (1–10,000; defaults to 250), while counting all differences. |
+| `--max-results N` | Report the first N differences (1–10,000; defaults to 250), while counting all differences. A 1 Mi-character cumulative escaped-path budget may truncate the list sooner; `path_budget_exhausted` identifies that case. |
 | `--version` | Print version. |
 
 JSON Pointer: `/data/0/id` identifies the first item's id. A key `a/b` is written `/a~1b`, and a key `~id` as `/~0id`. Empty root ignore is forbidden; `/` identifies an empty-string object key. Ignore pointers must exist in one input or the check exits 2, making obvious typos fail closed. Ignore paths are exact, not wildcard expressions. Ignoring an array child does not ignore its parent length; ignore the whole array if that is explicitly desired. A removed or added ancestor is still a difference unless that ancestor itself is ignored.
@@ -72,4 +72,10 @@ Accepts standalone UTF-8 JSON (optional BOM), up to 8 MiB per snapshot, with nes
 python -m unittest discover -s tests -v
 ```
 
-31 black-box tests cover shape/value comparisons, additive compatibility, array behavior, type changes, redacted reports, decimal precision, JSON pointer escaping, BOM/Unicode, parse errors, input limits and deterministic result truncation. All fixtures are synthetic.
+32 black-box tests cover shape/value comparisons, additive compatibility, array behavior, type changes, redacted reports, decimal precision, JSON pointer escaping, BOM/Unicode, parse errors, input limits and deterministic result truncation. All fixtures are synthetic.
+
+## Patch release changes
+
+Bound retained diff detail and aliasing costs; full change counts and deterministic truncation remain exact.
+
+Current verification: [TEST-RESULTS.md](TEST-RESULTS.md).

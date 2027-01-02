@@ -1,3 +1,13 @@
+# Current verification — Ledger Lens Web v1.0.1
+
+Linux x86-64; Python 3.12.16, FFmpeg 7.1.6 and Node 24.24.0 / Chromium as required by the tool. Synthetic offline fixtures.
+
+- 15 differential/core methods and Chromium actual browser integration at 390/768/1440 widths.
+- Chromium demo keyboard activation, report parity with synchronized Python v1.0.1, local upload/mapping, exact BigInt, malicious key displayed as text, stale and changed/same-file inputs, invalid UTF-8, 65-row pagination, export/reset, no page errors or HTTP(S) requests. Licensed local fonts and CSP tested. Shared warm-ivory/navy/cobalt theme does not change calculation.
+- Windows/macOS and agent-runtime installation are not yet verified. No public deployment or test of production customer data is claimed.
+
+## Historical evidence (previous release, not current status)
+
 # Ledger Lens Web v1.0.0 — actual verification
 
 Environment: Linux x86-64, Node v24.24.0, Python-executed original Ledger Lens CLI v1.0.0.

@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "api-snapshot-diff",
+  "name": "API Snapshot Diff",
+  "version": "1.0.1",
+  "previous_version": "1.0.0",
+  "entrypoint": "scripts/api_snapshot_diff.py",
+  "license": "MIT",
+  "archive": "api-snapshot-diff-v1.0.1.zip",
+  "verification": "32 CLI test methods",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

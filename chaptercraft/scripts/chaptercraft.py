@@ -55,11 +55,35 @@ def title_valid(value):
     if any(ch in "\r\n\u2028\u2029" or unicodedata.category(ch) in ("Cc", "Cs") for ch in value):
         raise Invalid("title contains control or line-separator characters")
     title = value.strip()
-    if not title:
-        raise Invalid("empty title")
+    # A title composed only of formatting/zero-width characters is not
+    # meaningful. Preserve joiners and variation selectors in normal text.
+    if not title or not any(not ch.isspace() and unicodedata.category(ch) not in ("Cf", "Mn", "Me") for ch in title):
+        raise Invalid("empty title or no visible title characters")
     if len(title) > 500:
         raise Invalid("title longer than supported 500 characters")
     return title
+
+def strict_csv_lines(lines):
+    """Reject a quote starting inside an unquoted field.
+    Python csv.reader(strict=True) otherwise silently accepts this malformed CSV.
+    Track quoted fields over physical lines and preserve valid escaped quotes.
+    """
+    quoted = False
+    for line in lines:
+        pos = line.find('"')
+        while pos != -1:
+            if quoted:
+                if line[pos + 1:pos + 2] == '"':
+                    pos = line.find('"', pos + 2)
+                    continue
+                quoted = False
+            elif pos == 0 or line[pos - 1] == ",":
+                quoted = True
+            else:
+                raise csv.Error("quote in unquoted field")
+            pos = line.find('"', pos + 1)
+        yield line
+
 
 def read_csv(path):
     if not path.is_file() or path.is_symlink():
@@ -72,7 +96,7 @@ def read_csv(path):
     # StringIO preserves quoting and line endings, including multiline titles
     # that are subsequently rejected by title_valid.
     import io
-    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    reader = csv.reader(strict_csv_lines(io.StringIO(text, newline="")), strict=True)
     header = next(reader, None)
     if header is None or set(header) != {"start", "title"} or len(header) != 2:
         raise Invalid("CSV header must contain exactly start,title (either order)")
@@ -140,6 +164,7 @@ def evaluate(rows, duration_ms, fractional, errors):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="Chaptercraft 1.0.1")
     parser.add_argument("markers", type=Path, help="UTF-8 CSV with start,title column names")
     parser.add_argument("--duration", required=True, help="verified video duration, seconds or clock form")
     parser.add_argument("--fractional", choices=("reject", "floor"), default="reject")

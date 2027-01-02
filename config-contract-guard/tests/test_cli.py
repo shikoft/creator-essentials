@@ -149,6 +149,16 @@ class GuardTests(unittest.TestCase):
         rc,r,_ = self.run_cli("A=x","A=a\u2028b")
         self.assertEqual(rc,0)
 
+    def test_long_interior_whitespace_linear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / "example.env", Path(tmp) / "target.env"
+            source.write_text("A=x")
+            target.write_text("A=x" + " " * (1024 * 1024) + "z")
+            run = subprocess.run([sys.executable, str(SCRIPT), str(source), str(target)],
+                                 capture_output=True, text=True, timeout=5)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(json.loads(run.stdout)["status"], "pass")
+
     def test_directory_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp)

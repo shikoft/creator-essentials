@@ -39,7 +39,9 @@ def value_is_empty(raw):
             i += 1
         raise ValueError("unclosed_quote")
     # Hashes within unquoted words are literal; whitespace followed by # introduces a comment.
-    value = re.split(r"[ \t]+#", raw, maxsplit=1)[0].rstrip(" \t")
+    # Search for a single separator before #; quantified whitespace here was quadratic.
+    comment = re.search(r"[ \t]#", raw)
+    value = raw[:comment.start() if comment else None].rstrip(" \t")
     # An unquoted value may contain quotes literally; no interpolation is ever performed.
     return not value
 
@@ -80,7 +82,7 @@ def main(argv=None):
     p.add_argument("--optional", action="append", default=[], metavar="KEY")
     p.add_argument("--allow-empty", action="append", default=[], metavar="KEY")
     p.add_argument("--allow-extra", action="store_true")
-    p.add_argument("--version", action="version", version="Config Contract Guard 1.0.1")
+    p.add_argument("--version", action="version", version="Config Contract Guard 1.0.2")
     a = p.parse_args(argv)
     # Reject accidental self-comparison, including path/symlink/hardlink aliases.
     try:

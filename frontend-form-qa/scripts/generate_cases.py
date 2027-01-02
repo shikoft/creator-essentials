@@ -7,12 +7,13 @@ import math
 import re
 import sys
 from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 KINDS = {"string", "integer", "number", "boolean", "enum", "date"}
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}\Z")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 MAX_BYTES = 200_000
 MAX_NUM = 10**12
 MAX_LEN = 512
@@ -34,13 +35,27 @@ def unique_pairs(pairs):
 def json_constant(value):
     fail(f"Non-finite JSON constant: {value}")
 
+def strict_float(literal):
+    """Reject overflow and decimal precision lost by the float round-trip."""
+    try:
+        exact = Decimal(literal)
+        converted = float(literal)
+        if not math.isfinite(converted) or Decimal(str(converted)) != exact:
+            fail("JSON decimal is outside the supported finite float round-trip range/precision.")
+        return converted
+    except (InvalidOperation, OverflowError):
+        fail("JSON decimal is outside the supported finite float range.")
+
+
 def read_contract(path):
+    if not path.is_file():
+        fail(f"Contract must be an existing regular file: {path}")
     with path.open("rb") as f:
         raw = f.read(MAX_BYTES+1)
     if len(raw)>MAX_BYTES:
         fail("Contract exceeds 200 KB.")
     return normalize(json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_pairs,
-                                parse_constant=json_constant))
+                                parse_constant=json_constant, parse_float=strict_float))
 
 def as_date(v):
     if type(v) is not str or not DATE.fullmatch(v):
@@ -88,8 +103,8 @@ def normalize(obj):
                 fail(f"{name}: min > max.")
         elif kind=="enum":
             v=f.get("values")
-            if type(v) is not list or not 1<=len(v)<=20 or any(type(x) is not str or len(x)>256 for x in v) or len(set(v))!=len(v):
-                fail(f"{name}: enum values must be 1–20 unique strings, each ≤256 codepoints.")
+            if type(v) is not list or not 1<=len(v)<=20 or any(type(x) is not str or len(x)>256 or any(0xD800<=ord(c)<=0xDFFF for c in x) for x in v) or len(set(v))!=len(v):
+                fail(f"{name}: enum values must be 1–20 unique strings, each ≤256 Unicode scalar values (no lone surrogates).")
         elif kind=="date":
             for k in ("min","max"):
                 if k in f and as_date(f[k]) is None:
@@ -216,6 +231,7 @@ def cases(fields):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version", action="version", version="Frontend Form QA 1.0.4")
     p.add_argument("contract",type=Path,help="Local UTF-8 JSON field contract")
     p.add_argument("--output",type=Path,help="New JSON file, refuses existing paths. Default stdout.")
     args=p.parse_args(argv)
@@ -224,11 +240,14 @@ def main(argv=None):
         canonical=json.dumps({"fields":fields},ensure_ascii=True,sort_keys=True,separators=(",",":"),allow_nan=False).encode("utf-8")
         result={"schemaVersion":1,"generatorVersion":VERSION,"contractSha256":hashlib.sha256(canonical).hexdigest(),"contractInterpretation":"strict JSON types; no normalization or coercion","caseCount":0,"cases":cases(fields)}
         result["caseCount"]=len(result["cases"])
-        encoded=json.dumps(result,ensure_ascii=True,allow_nan=False,indent=2)+"\n"
         if args.output:
-            with args.output.open("x",encoding="utf-8",newline="\n") as f:f.write(encoded)
+            with args.output.open("x",encoding="utf-8",newline="\n") as f:
+                json.dump(result,f,ensure_ascii=True,allow_nan=False,indent=2)
+                f.write("\n")
             print(f"{result['caseCount']} synthetic cases written to {args.output}",file=sys.stderr)
-        else:sys.stdout.write(encoded)
+        else:
+            json.dump(result,sys.stdout,ensure_ascii=True,allow_nan=False,indent=2)
+            sys.stdout.write("\n")
         return 0
     except (OSError,ValueError,UnicodeError,RecursionError) as e:
         print(f"Error: {e}",file=sys.stderr);return 2

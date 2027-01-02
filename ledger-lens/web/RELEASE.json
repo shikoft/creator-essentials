@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "ledger-lens-web",
+  "name": "Ledger Lens Web",
+  "version": "1.0.1",
+  "previous_version": "1.0.0",
+  "entrypoint": "index.html",
+  "license": "MIT",
+  "archive": "ledger-lens-web-v1.0.1.zip",
+  "verification": "15 differential/core methods and Chromium actual browser integration at 390/768/1440 widths",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

@@ -4,10 +4,12 @@ import argparse
 import json
 import sys
 from decimal import Decimal, DecimalException
+from functools import lru_cache
 from pathlib import Path
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_DEPTH = 100
+MAX_REPORT_PATH_CHARS = 1024 * 1024
 
 class InputError(Exception):
     pass
@@ -23,16 +25,23 @@ def pairs(items):
 def invalid_constant(value):
     raise InputError("non_finite_number")
 
-def validate_depth(value):
-    stack = [(value, 0)]
-    while stack:
-        item, depth = stack.pop()
-        if depth > MAX_DEPTH:
-            raise InputError("maximum_depth_exceeded")
-        if isinstance(item, dict):
-            stack.extend((v, depth + 1) for v in item.values())
-        elif isinstance(item, list):
-            stack.extend((v, depth + 1) for v in item)
+@lru_cache(maxsize=4096)
+def small_number(token):
+    return Decimal(token)
+
+def parse_number(token):
+    # Repeated array values share immutable Decimals; do not retain large literals.
+    return small_number(token) if len(token) <= 32 else Decimal(token)
+
+def validate_depth(value, depth=0):
+    if depth > MAX_DEPTH:
+        raise InputError("maximum_depth_exceeded")
+    if isinstance(value, dict):
+        for child in value.values():
+            validate_depth(child, depth + 1)
+    elif isinstance(value, list):
+        for child in value:
+            validate_depth(child, depth + 1)
 
 def read_json(path):
     try:
@@ -42,7 +51,7 @@ def read_json(path):
             raw = f.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise InputError("file_too_large")
-        value = json.loads(raw.decode("utf-8-sig"), parse_float=Decimal, parse_int=Decimal,
+        value = json.loads(raw.decode("utf-8-sig"), parse_float=parse_number, parse_int=parse_number,
                            parse_constant=invalid_constant, object_pairs_hook=pairs)
         validate_depth(value)
         return value
@@ -98,11 +107,19 @@ class Diff:
     def __init__(self, mode, ignores, allow_additions, limit):
         self.mode, self.ignores, self.allow_additions, self.limit = mode, ignores, allow_additions, limit
         self.items, self.total, self.breaking = [], 0, 0
+        self.path_chars_left = MAX_REPORT_PATH_CHARS
+        self.path_budget_exhausted = False
 
     def add(self, parts, kind, breaking=True, **info):
         self.total += 1
         self.breaking += int(breaking)
-        if len(self.items) < self.limit:
+        if len(self.items) < self.limit and not self.path_budget_exhausted:
+            # A long common ancestor could otherwise amplify an 8 MiB input to GiB of output.
+            path_chars = sum(1 + len(part) + part.count("~") + part.count("/") for part in parts)
+            if path_chars > self.path_chars_left:
+                self.path_budget_exhausted = True
+                return
+            self.path_chars_left -= path_chars
             self.items.append({"path":pointer(parts),"kind":kind,"breaking":breaking,**info})
 
     def walk(self, before, after, path=()):
@@ -144,7 +161,7 @@ def main(argv=None):
     p.add_argument("--ignore", action="append", default=[], metavar="POINTER")
     p.add_argument("--allow-added-fields", action="store_true")
     p.add_argument("--max-results", type=int, default=250)
-    p.add_argument("--version", action="version", version="API Snapshot Diff 1.0.0")
+    p.add_argument("--version", action="version", version="API Snapshot Diff 1.0.1")
     a = p.parse_args(argv)
     if not 1 <= a.max_results <= 10000:
         return emit({"status":"error","reason":"max_results_out_of_range"}, 2)
@@ -166,7 +183,8 @@ def main(argv=None):
     return emit({"status":"fail" if d.breaking else "pass","mode":a.mode,
                  "allow_added_fields":a.allow_added_fields,
                  "difference_count":d.total,"breaking_count":d.breaking,
-                 "reported_count":len(d.items),"truncated":d.total>len(d.items),"differences":d.items},
+                 "reported_count":len(d.items),"truncated":d.total>len(d.items),
+                 "path_budget_exhausted":d.path_budget_exhausted,"differences":d.items},
                 1 if d.breaking else 0)
 
 if __name__ == "__main__":

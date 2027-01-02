@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "frontend-form-qa",
+  "name": "Frontend Form QA",
+  "version": "1.0.4",
+  "previous_version": "1.0.3",
+  "entrypoint": "scripts/generate_cases.py",
+  "license": "MIT",
+  "archive": "frontend-form-qa-v1.0.4.zip",
+  "verification": "57 sample cases; 2 real CLI suites (precision / Unicode / bounds)",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

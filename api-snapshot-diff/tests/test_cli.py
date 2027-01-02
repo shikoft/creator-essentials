@@ -128,6 +128,16 @@ class SnapshotTests(unittest.TestCase):
         rc,r,_ = self.run_cli('{"b":1,"a":true,"c":"z"}','{}',"--max-results","1")
         self.assertEqual((rc,r["breaking_count"],r["reported_count"],r["truncated"],r["differences"][0]["path"]),(1,3,1,True,"/a"))
 
+    def test_long_shared_path_report_is_bounded(self):
+        k = "x" * 300_000
+        before = json.dumps({k: [1] * 10})
+        after = json.dumps({k: [2] * 10})
+        rc,r,out = self.run_cli(before,after,"--mode","values")
+        self.assertEqual((rc,r["difference_count"],r["breaking_count"],r["reported_count"]),(1,10,10,3))
+        self.assertTrue(r["path_budget_exhausted"])
+        self.assertTrue(r["truncated"])
+        self.assertLess(len(out),1_100_000)
+
     def test_limit_invalid(self):
         rc,r,_ = self.run_cli('{}','{}',"--max-results","0")
         self.assertEqual((rc,r["reason"]),(2,"max_results_out_of_range"))

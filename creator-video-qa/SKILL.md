@@ -3,7 +3,7 @@ name: creator-video-qa
 description: Validate a rendered or exported local video for creator delivery by checking format, resolution, FPS, duration, audio tracks, full decode, freeze/silence candidates and clean representative frames. Use for pre-upload QA or when a user asks if an export actually plays; not for generating or editing video.
 license: MIT
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Creator Video QA

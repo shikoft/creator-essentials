@@ -35,7 +35,7 @@ class ImportGateTests(unittest.TestCase):
             self.existing.write_text(existing,encoding="utf-8")
             cli.extend(["--existing-keys",str(self.existing)])
         before={x:x.read_bytes() for x in (self.infile,self.schema,self.existing) if x.exists()}
-        out=subprocess.run(cli,capture_output=True,text=True)
+        out=subprocess.run(cli,capture_output=True,text=True,timeout=15)
         self.assertEqual(code,out.returncode,out.stderr+out.stdout)
         for path,data in before.items():
             self.assertEqual(data,path.read_bytes())
@@ -107,6 +107,62 @@ class ImportGateTests(unittest.TestCase):
     def test_row_limit(self):
         d=self.run_case(HEADER+VALID*100001,code=2)
         self.assertEqual(d["issues"][0]["code"],"input_exceeds_100000_records")
+    def test_schema_parser_handles_huge_numeric_and_nonfinite(self):
+        text = '{"fields":{"id":{"type":"text","max_length":' + "9" * 4500 + '}}}'
+        self.assertEqual(self.run_case(HEADER+VALID,schema=text,code=2)["issues"][0]["code"],"malformed_schema_json")
+        text = '{"fields":{"id":{"type":"text","max_length":NaN}}}'
+        self.assertEqual(self.run_case(HEADER+VALID,schema=text,code=2)["issues"][0]["code"],"nonfinite_schema_number")
+    def test_unicode_space_before_tab(self):
+        d=self.run_case(HEADER+'001,"\u00a0\tplain",1,2026-01-01,,pro,true,1\n',code=1)
+        self.assertEqual(d["issue_counts"],{"formula_prefix":1})
+        d=self.run_case(HEADER+'001,Test,"\u00a0\t1",2026-01-01,,pro,true,1\n',code=1)
+        self.assertEqual(d["issue_counts"],{"formula_prefix":1})
+    def test_mass_findings_truncated_but_counts_and_quarantine_exact(self):
+        schema={"fields":{"text":{"type":"text","required":True}}}
+        n=10_005
+        d=self.run_case("text\n"+'""\n'*n,schema=schema,code=1)
+        self.assertEqual((d["total_records"],d["blocked_record_count"],d["eligible_record_count"]),(n,n,0))
+        self.assertEqual(d["issue_counts"],{"required_empty":n})
+        self.assertEqual(d["reported_issue_count"],10_000)
+        self.assertTrue(d["issues_truncated"])
+        self.assertEqual(d["quarantine_record_numbers"],list(range(2,n+2)))
+    def test_long_field_names_cannot_amplify_report(self):
+        field="x"*300_000
+        schema={"fields":{field:{"type":"text","required":True}}}
+        d=self.run_case(field+"\n"+'""\n'*10,schema=schema,code=1)
+        self.assertEqual(d["issue_counts"],{"required_empty":10})
+        self.assertEqual(d["reported_issue_count"],3)
+        self.assertTrue(d["issues_truncated"])
+        self.assertEqual(d["quarantine_record_numbers"],list(range(2,12)))
+    def test_malformed_last_record_does_not_publish_partial_eligibility(self):
+        d=self.run_case(HEADER+VALID+'001,"broken',code=2)
+        self.assertNotIn("eligible_record_count",d)
+        self.assertEqual(d["issues"][0]["code"],"malformed_csv")
+    def test_stray_quotes_invalid_both_inputs_and_valid_escaped_multiline(self):
+        invalid=HEADER+VALID+'002,Bad"Quote,1,2026-01-01,,pro,true,0\n'
+        d=self.run_case(invalid,code=2)
+        self.assertEqual(d["issues"],[{"source":"incoming","code":"malformed_csv"}])
+        self.assertNotIn("eligible_record_count",d)
+        d=self.run_case(HEADER+VALID,existing='id\nA"B\n',code=2)
+        self.assertEqual(d["issues"],[{"source":"existing","code":"malformed_csv"}])
+        self.assertNotIn("eligible_record_count",d)
+        d=self.run_case(HEADER+'001,"valid ""quote""\nmultiline",1,2026-01-01,,pro,true,0\n')
+        self.assertEqual(d["eligible_record_count"],1)
+        d=self.run_case(HEADER+VALID,existing='id\n"A""B"\n')
+        self.assertEqual(d["eligible_record_count"],1)
+    def test_email_shape_dot_heavy_and_enum_choices(self):
+        schema={"fields":{"email":{"type":"email","required":True}}}
+        # The former regex could spend seconds backtracking on this input.
+        email="x@"+"a."*100_000+"@y"
+        d=self.run_case("email\n"+email+"\n",schema=schema,code=1)
+        self.assertEqual(d["issue_counts"],{"invalid_email_shape":1})
+        for email in ("a@a.b","a@.a.b","a@a..b","é@例.域"):
+            self.assertEqual(self.run_case("email\n"+email+"\n",schema=schema)["eligible_record_count"],1)
+        for email in ("a@.b","a@b.","a@x.y@z","a b@x.y"):
+            self.assertEqual(self.run_case("email\n"+email+"\n",schema=schema,code=1)["issue_counts"],{"invalid_email_shape":1})
+        schema={"fields":{"tier":{"type":"enum","values":["v"+str(i) for i in range(10_000)]}}}
+        d=self.run_case("tier\nv9999\n",schema=schema)
+        self.assertEqual(d["eligible_record_count"],1)
     def test_repeat_deterministic(self):
         self.assertEqual(self.run_case(HEADER+VALID),self.run_case(HEADER+VALID))
 if __name__=="__main__":

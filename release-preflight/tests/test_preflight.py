@@ -68,4 +68,21 @@ class PreflightTests(unittest.TestCase):
   self.baseline();self.write("a.txt",b"x"*(700*1024));self.write("b.txt",b"y"*(700*1024));self.git("add",".");p,r=self.run_scan(None,"--total-mib","1");self.assertEqual(p.returncode,2);self.assertGreater(r["skipped"].get("total_content_limit",0),0)
  def test_pattern_redaction_multiline(self):
   self.baseline();val=b"fake-value-not-a-credential";self.write("sample.txt",b"line1\n-----BEGIN PRIVATE KEY-----\n"+val+b'\npassword="'+val+b'"\n');self.git("add",".");p,r=self.run_scan();self.assertEqual(p.returncode,1);self.assertNotIn(val.decode(),p.stdout);self.assertTrue({"private_key_marker","credential_assignment_shape"}<={x["kind"] for x in r["findings"]})
+ def test_secret_line_after_newline_is_exact(self):
+  self.baseline();marker=b"synthetic-not-a-real-credential";self.write("config.py",b'# innocuous\npassword = "'+marker+b'"\n');self.git("add","config.py")
+  p,r=self.run_scan();self.assertEqual(p.returncode,1);self.assertNotIn(marker.decode(),p.stdout+p.stderr)
+  finding=next(f for f in r["findings"] if f["kind"]=="credential_assignment_shape");self.assertEqual(finding["line"],2)
+ def test_symlink_loop_root_fails_as_json(self):
+  loop=self.root.parent/"loop"
+  try:loop.symlink_to(loop)
+  except (OSError,NotImplementedError):self.skipTest("symlink unavailable")
+  p,r=self.run_scan(loop);self.assertEqual(p.returncode,2);self.assertEqual(r["status"],"error");self.assertNotIn("Traceback",p.stderr)
+ def test_long_whitespace_near_miss_bounded(self):
+  self.baseline();self.write("near-miss.txt",b"password"+b" "*100000+b"x\n");self.git("add","near-miss.txt")
+  p=subprocess.run([sys.executable,str(SCRIPT),"--root",str(self.root)],capture_output=True,text=True,timeout=5)
+  self.assertEqual(p.returncode,0,p.stdout+p.stderr);self.assertEqual(json.loads(p.stdout)["findings"],[])
+  marker=b"synthetic-secret-value"
+  self.write("valid.txt",b'password  "  : "'+marker+b'"\n');self.git("add","valid.txt")
+  p,r=self.run_scan();self.assertEqual(p.returncode,1);self.assertNotIn(marker.decode(),p.stdout+p.stderr)
+  self.assertTrue(any(f["kind"]=="credential_assignment_shape" for f in r["findings"]))
 if __name__=="__main__":unittest.main()

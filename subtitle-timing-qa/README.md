@@ -1,4 +1,4 @@
-# Subtitle Timing QA v1.1.0
+# Subtitle Timing QA v1.1.1
 Công cụ miễn phí cho Codex và CLI kiểm tra thời gian phụ đề SRT và ASS trước khi mux. Yêu cầu Python 3.8+, không pip, không kết nối mạng. Giải nén thư mục nguyên vẹn vào thư mục skills của Codex (ví dụ ~/.agents/skills/subtitle-timing-qa hoặc .agents/skills/subtitle-timing-qa trong project); theo [hướng dẫn hiện hành](https://learn.chatgpt.com/docs/build-skills); gọi $subtitle-timing-qa hoặc chạy trực tiếp các lệnh trong SKILL.md.
 
 CLI nhận các đường dẫn tệp UTF-8 (BOM được hỗ trợ), tối đa 10 MB/tệp. --json dành cho pipeline. --shift-ms chỉ kết hợp --output với đúng một đầu vào; từ chối đường dẫn đã tồn tại và mốc âm/vượt 999:59:59,999. Chỉ dịch đều, không đổi thứ tự hay chỉ số, chuẩn hóa xuống dòng LF và dấu phẩy timestamp. Lỗi 1; I/O/mã hóa/cú pháp lệnh 2; 0 có thể còn cảnh báo. Nếu hệ thống lưu trữ lỗi sau khi bắt đầu ghi, có thể tồn tại tệp đầu ra mới chưa hoàn chỉnh; không tự xóa tệp.
@@ -27,3 +27,18 @@ Kiểm thử phiên bản này trên Linux Python: 30 bài ASS CLI/parser (gồm
 Run the complete extracted folder using Python 3.8+ (standard library only). Audit local UTF-8/BOM SRT or ASS files up to 10 MB each. ASS supports dynamic [Events] formats with Layer, Start, End, Style and final Text, up to 100,000 Dialogue records. Same Layer/Style overlaps are review warnings; cross-layer/style concurrency is informational, not proof of a visual collision. ASS mode is read-only: no shifts, CPS estimate, layout, fonts, animation or audio synchronization verification. SRT can shift timestamps into a previously nonexistent output file. Exit 0 can include warnings, 1 means structural errors or incomplete report, 2 means argument/encoding/I/O failure. Reports omit dialogue text; paths and ASS lane identifiers are private metadata.
 
 The Linux release QA includes 30 ASS tests, 15 SRT regression groups (including legacy code page and blank-line performance), plus 14 independent CLI tests covering a real 100,001-event input, byte/timestamp bounds, privacy, format changes, timing categories, output refusal and compatibility. Windows/macOS remain unverified.
+
+## v1.1.1 hardening
+SRT also accepts multiple adjacent ASCII space/tab-only separator lines. Embedded NUL is a structural error; it cannot be written through a shift. Maximum SRT cue count is 100,000; beyond this a partial report is marked and returns exit 1, without creating output. At most 10,000 individual SRT issue details are retained (structural errors preferred over warnings; the cue-limit diagnostic is always retained). Exact issue totals for inspected cues remain available, and the JSON field issues_omitted records the number of omitted details. Text reports disclose omitted details. Audit-only mode avoids building shifted output and CLI emits each input report without retaining all reports in memory. See tests/audit_regression.py for synthetic regressions.
+
+Markup CPS estimation strips the same whitespace-delimited b/i/u/font tags as earlier versions using a linear scan. Unterminated markup is counted literally rather than silently discarded. This still is not a subtitle renderer.
+
+## Installed version
+
+Run `python scripts/subtitle_qa.py --version` from this skill folder.
+
+## Patch release changes
+
+Bound SRT cue and retained-issue counts, keep issue counts exact, tighten Unicode/NUL and physical line handling, and preserve SRT/ASS report compatibility.
+
+Current verification: [TEST-RESULTS.md](TEST-RESULTS.md).

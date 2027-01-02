@@ -9,7 +9,7 @@ PATTERNS={
  "private_key_marker":re.compile(rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----"),
  "aws_key_id_shape":re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
  "github_token_shape":re.compile(rb"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})\b"),
- "credential_assignment_shape":re.compile(rb"""(?im)(?:^|[^A-Za-z0-9_])(?:api[_-]?key|access[_-]?token|client[_-]?secret|secret[_-]?key|password)\s*["']?\s*[:=]\s*["'][^"'\r\n]{12,}["']"""),
+ "credential_assignment_shape":re.compile(rb"""(?im)(?<![A-Za-z0-9_])(?:api[_-]?key|access[_-]?token|client[_-]?secret|secret[_-]?key|password)\s*(?:["']\s*)?[:=]\s*["'][^"'\r\n]{12,}["']"""),
 }
 def git(root,*args):
  return subprocess.run(["git","-c","core.fsmonitor=false","-c","core.untrackedCache=false","-C",str(root),*args],env=ENV,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=30,check=True).stdout
@@ -65,13 +65,18 @@ def filename_signal(path):
 def has_test_name(path):
  p=PurePosixPath(os.fsdecode(path));name=p.name.casefold()
  return any(part.casefold() in {"tests","test","__tests__"} for part in p.parts[:-1]) or name.startswith("test_") or name.endswith("_test.py") or ".test." in name or ".spec." in name
-def bounded_read(path,limit):
+def file_snapshot(st):
+ return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns
+def bounded_read(path,limit,before):
  flags=os.O_RDONLY|getattr(os,"O_BINARY",0)|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0)
  fd=os.open(path,flags)
  try:
-  if not stat.S_ISREG(os.fstat(fd).st_mode):raise OSError("not_regular")
+  opened=os.fstat(fd)
+  if not stat.S_ISREG(opened.st_mode) or file_snapshot(opened)!=file_snapshot(before):raise OSError("file_changed_during_scan")
   with os.fdopen(fd,"rb") as stream:
-   fd=None;return stream.read(limit+1)
+   fd=None;data=stream.read(limit+1)
+   if file_snapshot(os.fstat(stream.fileno()))!=file_snapshot(opened) or file_snapshot(path.lstat())!=file_snapshot(opened):raise OSError("file_changed_during_scan")
+   return data
  finally:
   if fd is not None:os.close(fd)
 def scan(root,large_limit,content_limit,total_limit,require_index_match=False):
@@ -95,7 +100,7 @@ def scan(root,large_limit,content_limit,total_limit,require_index_match=False):
    skip(reason);add(reason,fid);incomplete=True;continue
   eligible+=1;basename=path.name.casefold()
   try:
-   size=path.stat().st_size
+   before=path.lstat();size=before.st_size
    is_readme=path.parent==root and (basename=="readme" or basename.startswith("readme."))
    is_license=path.parent==root and (basename in {"license","licence","copying"} or basename.startswith(("license.","licence.","copying.")))
    if path.parent==root:
@@ -112,7 +117,7 @@ def scan(root,large_limit,content_limit,total_limit,require_index_match=False):
    if size>content_limit:skip("per_file_content_limit");incomplete=True;continue
    remaining=total_limit-read_bytes
    if size+1>remaining:skip("total_content_limit");incomplete=True;continue
-   limit=min(content_limit,remaining-1);data=bounded_read(path,limit);read_bytes+=len(data)
+   limit=min(content_limit,remaining-1);data=bounded_read(path,limit,before);read_bytes+=len(data)
    if len(data)>limit:skip("file_grew_during_scan");incomplete=True;continue
    # Compare only already-authorized, bounded bytes with the index object ID.
    # No staged object is opened, no filters or project code are invoked.
@@ -147,10 +152,10 @@ def bounded_number(low,high):
   return n
  return parse
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",required=True,help="Exact Git working-tree root");p.add_argument("--large-mib",type=bounded_number(1,1024),default=10);p.add_argument("--content-mib",type=bounded_number(1,16),default=1);p.add_argument("--total-mib",type=bounded_number(1,512),default=64);p.add_argument("--require-index-match",action="store_true",help="Return incomplete (2) when checked working-tree bytes differ from stage-0 IDs; exact raw-byte check, does not invoke Git filters");p.add_argument("--version",action="version",version="Release Preflight 1.0.2");a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",required=True,help="Exact Git working-tree root");p.add_argument("--large-mib",type=bounded_number(1,1024),default=10);p.add_argument("--content-mib",type=bounded_number(1,16),default=1);p.add_argument("--total-mib",type=bounded_number(1,512),default=64);p.add_argument("--require-index-match",action="store_true",help="Return incomplete (2) when checked working-tree bytes differ from stage-0 IDs; exact raw-byte check, does not invoke Git filters");p.add_argument("--version",action="version",version="Release Preflight 1.0.3");a=p.parse_args()
  try:
   root=verify_root(a.root);report,code=scan(root,a.large_mib*MIB,a.content_mib*MIB,a.total_mib*MIB,a.require_index_match)
- except (OSError,ValueError,subprocess.SubprocessError):
+ except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
   report={"status":"error","reason":"Git unavailable, invalid root, unsupported Git layout/config, or scan error","security_guarantee":False};code=2
  print(json.dumps(report,indent=2,ensure_ascii=True));return code
 if __name__=="__main__":sys.exit(main())

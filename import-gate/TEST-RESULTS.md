@@ -1,3 +1,13 @@
+# Current verification — Import Gate v1.0.1
+
+Linux x86-64; Python 3.12.16, FFmpeg 7.1.6 and Node 24.24.0 / Chromium as required by the tool. Synthetic offline fixtures.
+
+- 23 CLI test methods.
+- Synthetic incoming/existing schemas and exact quarantine record counts, bounded issue retention and streaming, malformed unquoted quotes rejected in both incoming and existing-key files; escaped quotes/multiline valid fixtures accepted. Malformed email long-dot near miss is bounded; 137,257 direct differential shape inputs preserved old predicate behavior. Enum membership cached as a set. No actual CRM import.
+- Windows/macOS and agent-runtime installation are not yet verified. No public deployment or test of production customer data is claimed.
+
+## Historical evidence (previous release, not current status)
+
 # Verified tests — Import Gate v1.0.0
 Environment: Python 3.12.16, Linux x86_64.
 

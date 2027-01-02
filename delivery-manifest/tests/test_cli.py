@@ -247,5 +247,19 @@ class ManifestTests(unittest.TestCase):
         inside.write_text("{}")
         self.cli("verify", self.copy, inside, code=2)
 
+    def test_27_many_small_files_copy_and_change(self):
+        for i in range(1000):
+            path = self.source / f"dir-{i//50:02d}" / f"asset-{i:05d}.txt"
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(f"{i:05d}", encoding="ascii")
+        self.assertEqual(self.create()["files"],1000)
+        self.clone()
+        self.assertEqual(self.verify()["matched"],1000)
+        changed = self.copy / "dir-00" / "asset-00000.txt"
+        changed.write_text("99999",encoding="ascii")
+        report = self.verify(code=1)
+        self.assertEqual(report["matched"],999)
+        self.assertEqual(report["changed"][0]["path"],"dir-00/asset-00000.txt")
+
 if __name__ == "__main__":
     unittest.main()

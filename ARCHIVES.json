@@ -1,0 +1,114 @@
+{
+  "schema": "shiko.release-archive-manifest/v1",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c",
+  "archives": [
+    {
+      "tool": "frontend-form-qa",
+      "version": "1.0.4",
+      "previous_version": "1.0.3",
+      "file": "frontend-form-qa-v1.0.4.zip",
+      "bytes": 20042,
+      "sha256": "349341c5f6858b306fd4d8dc05a2bab1856a907d0ec93f04a9823ebee364d23b",
+      "entry_count": 10
+    },
+    {
+      "tool": "release-preflight",
+      "version": "1.0.3",
+      "previous_version": "1.0.2",
+      "file": "release-preflight-v1.0.3.zip",
+      "bytes": 11877,
+      "sha256": "3929eb16f97feedb5dcf014a1a0709abcaca2ac0250bcb8683f970947392d26a",
+      "entry_count": 7
+    },
+    {
+      "tool": "creator-video-qa",
+      "version": "1.0.3",
+      "previous_version": "1.0.2",
+      "file": "creator-video-qa-v1.0.3.zip",
+      "bytes": 17825,
+      "sha256": "51300e9f2c61e5a9e450c2ba83d19722018b28fca5a21769085f6360ef6cb17d",
+      "entry_count": 7
+    },
+    {
+      "tool": "subtitle-timing-qa",
+      "version": "1.1.1",
+      "previous_version": "1.1.0",
+      "file": "subtitle-timing-qa-v1.1.1.zip",
+      "bytes": 25180,
+      "sha256": "f10879c4d75e6555f6d1c9f33eec2e05d7d13fd2917626033721196defe3b48a",
+      "entry_count": 11
+    },
+    {
+      "tool": "delivery-manifest",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "delivery-manifest-v1.0.1.zip",
+      "bytes": 16162,
+      "sha256": "fe4385d4fa7c4a175f8da881675fc3edc0e6c939cb91bf110e21e1f4364e4f56",
+      "entry_count": 17
+    },
+    {
+      "tool": "chaptercraft",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "chaptercraft-v1.0.1.zip",
+      "bytes": 12640,
+      "sha256": "7859c68d1115d8c5f1afa5b49f557174d9026200f0af558d2daccb7f6ab47213",
+      "entry_count": 10
+    },
+    {
+      "tool": "config-contract-guard",
+      "version": "1.0.2",
+      "previous_version": "1.0.1",
+      "file": "config-contract-guard-v1.0.2.zip",
+      "bytes": 9953,
+      "sha256": "698828d0c8126aa0da228455b2f3fea10472f1ae3247b3f357efd658a9df49ec",
+      "entry_count": 10
+    },
+    {
+      "tool": "api-snapshot-diff",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "api-snapshot-diff-v1.0.1.zip",
+      "bytes": 10827,
+      "sha256": "93630eba62dd6306babcac1da60ca006e34130101de0d075c514a21e1cbf3c6c",
+      "entry_count": 10
+    },
+    {
+      "tool": "ledger-lens",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "ledger-lens-v1.0.1.zip",
+      "bytes": 399209,
+      "sha256": "9c8e18fbf1aa493b31c0d4423cc2f5a65263da37bebedd5c5376ed7cdab5cc0d",
+      "entry_count": 35
+    },
+    {
+      "tool": "import-gate",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "import-gate-v1.0.1.zip",
+      "bytes": 17167,
+      "sha256": "5ac7e2b3ca833e12e51249eb54fd5571685a710ab7c44ee3f489c4dc24de8855",
+      "entry_count": 13
+    },
+    {
+      "tool": "ledger-lens-web",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "ledger-lens-web-v1.0.1.zip",
+      "bytes": 385063,
+      "sha256": "03bf80edefd1e45a013eea86ef14d27c4a9a449c40d1560860d244a770794882",
+      "entry_count": 23
+    },
+    {
+      "tool": "progress-board",
+      "version": "1.0.1",
+      "previous_version": "1.0.0",
+      "file": "progress-board-v1.0.1.zip",
+      "bytes": 18014,
+      "sha256": "434aa655b945831502a2db029d56cd15409d6ab32a4dd3b7683a3421460ada5d",
+      "entry_count": 10
+    }
+  ]
+}

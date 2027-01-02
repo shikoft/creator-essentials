@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "progress-board",
+  "name": "Progress Board",
+  "version": "1.0.1",
+  "previous_version": "1.0.0",
+  "entrypoint": "index.html",
+  "license": "MIT",
+  "archive": "progress-board-v1.0.1.zip",
+  "verification": "Node core suite + Chromium actual browser integration at 320/390/1280 widths; 500-task Gantt bound",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

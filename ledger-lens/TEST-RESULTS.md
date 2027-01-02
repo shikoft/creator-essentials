@@ -1,3 +1,13 @@
+# Current verification — Ledger Lens v1.0.1
+
+Linux x86-64; Python 3.12.16, FFmpeg 7.1.6 and Node 24.24.0 / Chromium as required by the tool. Synthetic offline fixtures.
+
+- 15 CLI methods + 15 Web differential/core methods; Chromium browser tests.
+- Exact minor-unit conservation, malformed CSV quote rejection, synthetic date/amount discrepancies, duplicate ambiguities, same-key/no-record cases, input immutability and deterministic report. Browser edition separately tested.
+- Windows/macOS and agent-runtime installation are not yet verified. No public deployment or test of production customer data is claimed.
+
+## Historical evidence (previous release, not current status)
+
 # Verified tests — Ledger Lens v1.0.0
 Environment: Python 3.12.16, Linux x86_64.
 

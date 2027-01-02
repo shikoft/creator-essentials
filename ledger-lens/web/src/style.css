@@ -64,7 +64,7 @@ button{border:0;background:none}
 .file-title h3{font-size:17px;margin:0 0 2px}.file-title p{color:var(--muted);font-size:12px;margin:0}
 .upload{background:#f7f9f4;border:1.5px dashed #b6c9ba;border-radius:10px;padding:13px 14px;margin-bottom:14px}
 .upload label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
-input[type=file]{width:100%;max-width:100%;font-size:12px;color:var(--muted)}
+input[type=file]{width:100%;max-width:100%;font-size:12px;color:transparent}
 input[type=file]::file-selector-button{border:1px solid #90b8a0;background:#fff;border-radius:6px;color:var(--green);font:inherit;font-weight:700;padding:8px 11px;margin-right:9px;cursor:pointer}
 .file-note{margin:8px 0 0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .field{display:flex;flex-direction:column;gap:5px;color:var(--ink);font-weight:700;font-size:12px;min-width:0}
@@ -137,3 +137,23 @@ progress.track::-webkit-progress-value{background:#38846a;border-radius:6px}
 progress.track::-moz-progress-bar{background:#38846a;border-radius:6px}
 progress.track.negative::-webkit-progress-value{background:#b87a40}
 progress.track.negative::-moz-progress-bar{background:#b87a40}
+
+/* Shared Shiko Works UI theme; exact ledger calculation and CSP remain unchanged. */
+:root{--paper:#fbfaf4;--cream:#fff;--ink:#17284e;--muted:#43536e;--line:#c8d1e2;--dark:#17284e;--green:#1d55b8;--mint:#eaf0fc;--warm:#fff2dc;--warm-ink:#76400e;--error:#a12f36;--radius:10px;--shadow:0 3px 0 #e1e6f1}
+body{font-size:16px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline-color:#1756c0}
+.brand-dot{color:#1d55b8}.primary{box-shadow:0 2px 0 #13336f;border-radius:6px}.primary:not(:disabled):hover{background:#164594}
+.quiet,.outline{border-radius:6px;border-color:#c8d1e2;box-shadow:0 2px 0 #dce3f0}
+.quiet:not(:disabled):hover,.outline:hover{background:#eaf0fc;border-color:#1d55b8}
+.upload{background:#f2f5fb;border-color:#8399c5}.toggle{background:#f2f5fb}
+input[type=file]::file-selector-button,select,input[type=number]{border-color:#c8d1e2;border-radius:6px}
+input[type=file]::file-selector-button:hover{background:#eaf0fc;border-color:#1d55b8}
+.stat.emphasis p,.stat.emphasis small{color:#d7e4ff}
+th{background:#eaf0fc;color:#17284e}
+.detail-expanded td,.guide pre{background:#f2f5fb}
+.track,progress.track,progress.track::-webkit-progress-bar{background:#eaf0fc}
+.bar,progress.track::-webkit-progress-value,progress.track::-moz-progress-bar{background:#1d55b8}
+.mini-ledger i{background:#d9e2f2}.mini-ledger .accent{background:#6f97e5}
+.status-banner:not(.review):not(.invalid){border-color:#c8d1e2}
+.field{font-size:14px}.file-note,.toggle small,.run-row p{font-size:12px}
+@media(max-width:680px){button,input,select{font-size:16px}.section-head .outline,.page-row .quiet{font-size:13px}}

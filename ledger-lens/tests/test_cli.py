@@ -67,6 +67,16 @@ class LedgerTests(unittest.TestCase):
     def test_invalid_date(self):
         a=HEADER+"K,1,2026-02-30\n"; b=HEADER+"K,1,2026-02-28\n"
         self.assertEqual(self.run_case(a,b,code=2)["errors"][0]["code"],"invalid_date")
+    def test_stray_quotes_rejected_in_key_and_ignored_columns(self):
+        valid=HEADER+"K,1,2026-01-01\n"
+        for malformed in (HEADER+'K"K,1,2026-01-01\n',
+                          'reference,amount,date,memo\nK,1,2026-01-01,ab"cd\n',
+                          'reference,amount,date,memo\nK,1,2026-01-01,"multiline\nend",x"\n'):
+            d=self.run_case(malformed,valid,code=2)
+            self.assertEqual(d["errors"][0]["code"],"malformed_csv")
+            self.assertNotIn("summary",d)
+        quoted='reference,amount,date,memo\n"K""K",1,2026-01-01,"a\nb""c"\n'
+        self.assertEqual(self.run_case(quoted,quoted)["status"],"clean")
     def test_invalid_shape_headers_encoding(self):
         b=HEADER+"K,1,2026-01-01\n"
         cases=[("reference,reference,date\nK,1,2026-01-01\n","duplicate_header"),

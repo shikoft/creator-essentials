@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 BLOCKED_SUFFIXES = {".m3u", ".m3u8", ".ffconcat", ".sdp", ".mpd", ".pls"}
 FFMPEG_HEAD = ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe"]
@@ -240,13 +240,11 @@ def finish(report, out, code):
     save_json(out, report)
     text = render_text(report)
     (out / "report.txt").write_text(text, encoding="utf-8")
-    # Use encoding-safe stdout on terminals with a legacy code page.
-    try:
-        print(text, end="")
-    except UnicodeEncodeError:
-        print(text.encode(sys.stdout.encoding or "ascii", "backslashreplace")
-                  .decode(sys.stdout.encoding or "ascii"), end="")
-    print("Report directory:", out)
+    # Use encoding-safe stdout on terminals with a legacy code page,
+    # including user-selected output paths.
+    console_text = text + f"Report directory: {out}\n"
+    encoding = sys.stdout.encoding or "ascii"
+    print(console_text.encode(encoding, "backslashreplace").decode(encoding), end="")
     return code
 
 
@@ -274,6 +272,8 @@ def extract_samples(ffmpeg, source, out, index, duration, count, display, timeou
     # If duration is unknown, try a single frame near the start.
     times = [duration * (i + 0.5) / count for i in range(count)] if duration and duration > 0 else [0.0]
     frames, errors = [], []
+    if len(times) < count:
+        errors.append("Duration unavailable; only the first frame could be requested.")
     for time in times:
         pos = len(frames) + 1
         filename = directory / f"frame-{pos:02d}.jpg"
@@ -301,7 +301,7 @@ def extract_samples(ffmpeg, source, out, index, duration, count, display, timeou
         output = out / "contact-sheet.jpg"
         # Sequence includes only successfully extracted frames; no labels/overlays.
         rc, _, err = run(ffmpeg, [*FFMPEG_HEAD, "-v", "error", "-framerate", "1",
-                                  "-start_number", "1", "-i", str(directory / "frame-%02d.jpg"),
+                                  "-start_number", "1", "-i", str(Path(str(directory).replace("%", "%%")) / "frame-%02d.jpg"),
                                   "-vf", f"tile={cols}x{rows}:nb_frames={len(frames)}:padding=8:margin=8:color=0x141920",
                                   "-frames:v", "1", "-q:v", "2", "-update", "1", str(output)], timeout)
         if rc == 0 and output.is_file() and output.stat().st_size > 0:
@@ -310,7 +310,7 @@ def extract_samples(ffmpeg, source, out, index, duration, count, display, timeou
             errors.append(diagnostic(err, source, out) or "Contact sheet generation failed")
             if output.is_file():
                 output.unlink()
-    return {"status": "complete" if frames and len(frames) == len(times) and sheet else
+    return {"status": "complete" if frames and len(frames) == count and sheet else
             ("partial" if frames else "failed"),
             "frames": frames, "contact_sheet": sheet,
             "requested_count": count, "attempted_count": len(times),

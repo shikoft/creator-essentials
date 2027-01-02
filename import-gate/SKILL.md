@@ -1,6 +1,9 @@
 ---
 name: import-gate
 description: Preflight a local CSV against an explicit field schema and optional existing-key export, report row-level data type, duplicate, existing-key and spreadsheet-formula risks before bulk import. Use for CSV migration or create-only import QA; does not perform the import or guarantee destination acceptance.
+license: MIT
+metadata:
+  version: "1.0.1"
 ---
 
 # Import Gate

@@ -49,7 +49,7 @@
     <div class="input-grid">
       <section class="file-panel" aria-labelledby="left-title">
         <div class="file-title"><span class="circle left-circle" aria-hidden="true">A</span><div><h3 id="left-title">Bảng gốc</h3><p>Sổ bán hàng, sổ kế toán hoặc bảng đối chiếu</p></div></div>
-        <div class="upload"><label for="left-file">Chọn CSV bảng A</label><input type="file" id="left-file" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="left-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
+        <div class="upload"><label for="left-file">Chọn CSV bảng A</label><input type="file" id="left-file" aria-describedby="left-note" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="left-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
         <label class="field">Dấu phân tách<select id="left-delimiter"><option value="comma">Dấu phẩy (,)</option><option value="semicolon">Dấu chấm phẩy (;)</option><option value="tab">Tab</option></select></label>
         <fieldset id="left-mapping" disabled><legend>Ánh xạ cột</legend><div class="mapping-grid">
           <label class="field">Mã giao dịch<select id="left-key"><option value="">Chọn cột</option></select></label>
@@ -60,7 +60,7 @@
       </section>
       <section class="file-panel" aria-labelledby="right-title">
         <div class="file-title"><span class="circle right-circle" aria-hidden="true">B</span><div><h3 id="right-title">Bảng đối chiếu</h3><p>Báo cáo thanh toán hoặc bảng giao dịch thứ hai</p></div></div>
-        <div class="upload"><label for="right-file">Chọn CSV bảng B</label><input type="file" id="right-file" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="right-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
+        <div class="upload"><label for="right-file">Chọn CSV bảng B</label><input type="file" id="right-file" aria-describedby="right-note" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="right-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
         <label class="field">Dấu phân tách<select id="right-delimiter"><option value="comma">Dấu phẩy (,)</option><option value="semicolon">Dấu chấm phẩy (;)</option><option value="tab">Tab</option></select></label>
         <fieldset id="right-mapping" disabled><legend>Ánh xạ cột</legend><div class="mapping-grid">
           <label class="field">Mã giao dịch<select id="right-key"><option value="">Chọn cột</option></select></label>
@@ -125,7 +125,7 @@ INV-002,250.00,2026-12-02</pre></div>
     </div>
   </section>
 </main>
-<footer><div class="wrap footer"><div><strong>shiko<span class="brand-dot">.</span>works</strong><p>Ledger Lens · v1.0.0 · MIT</p></div><p>Không tài khoản. Không thư viện bên thứ ba. Không theo dõi.</p><a href="/support/">Ủng hộ tùy tâm</a><a href="/free/">Thư viện công cụ</a></div></footer>
+<footer><div class="wrap footer"><div><strong>shiko<span class="brand-dot">.</span>works</strong><p>Ledger Lens · v1.0.1 · MIT</p></div><p>Không tài khoản. Không thư viện bên thứ ba. Không theo dõi.</p><a href="/support/">Ủng hộ tùy tâm</a><a href="/free/">Thư viện công cụ</a></div></footer>
 <script>/*__CORE__*/</script>
 <script>/*__APP__*/</script>
 </body>

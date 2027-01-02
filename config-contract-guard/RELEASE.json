@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "config-contract-guard",
+  "name": "Config Contract Guard",
+  "version": "1.0.2",
+  "previous_version": "1.0.1",
+  "entrypoint": "scripts/config_contract_guard.py",
+  "license": "MIT",
+  "archive": "config-contract-guard-v1.0.2.zip",
+  "verification": "28 CLI test methods",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

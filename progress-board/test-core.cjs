@@ -9,3 +9,10 @@ const dangerous={...t,name:'=2+3',team:"'@literal"};assert.deepEqual(C.fromCSV(C
 console.log('Core tests passed: dates, statuses, validation, CSV, workload');
 assert.throws(()=>C.day('1899-12-31'));assert.throws(()=>C.day('2100-01-01'));assert.throws(()=>C.task({...t,start:'2099-12-31',duration:2}));assert.equal(C.finish(C.task({...t,start:'2099-12-31',duration:1})),C.MAX);
 console.log('Date boundaries passed');
+
+for(const v of [' ','0x10','1e2',true,[],{},'1.0','-0'])assert.throws(()=>C.task({...t,actual:v}));
+for(const field of ['id','name','team'])for(const v of [{},true,42])assert.throws(()=>C.task({...t,[field]:v}));
+assert.throws(()=>C.task({...t,start:['2026-12-31']}));
+assert.throws(()=>C.fromCSV('"id,name,start,duration,team,actual,people"\na,x,2026-01-01,1,t,0,0'));
+for(const name of ['＝1+1','＋2','－2','＠SUM',"'＝literal"]){const x={...t,name};assert.deepEqual(C.fromCSV(C.toCSV([x])),[x]);assert.ok(C.toCSV([x]).includes("'"+name));}
+console.log('Strict numeric, display-text, headers and Unicode formula-prefix regressions passed');

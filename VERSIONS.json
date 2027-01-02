@@ -1,0 +1,101 @@
+{
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c",
+  "tools": {
+    "frontend-form-qa": {
+      "name": "Frontend Form QA",
+      "previous_version": "1.0.3",
+      "version": "1.0.4",
+      "entrypoint": "scripts/generate_cases.py",
+      "archive": "frontend-form-qa-v1.0.4.zip",
+      "verification": "57 sample cases; 2 real CLI suites (precision / Unicode / bounds)"
+    },
+    "release-preflight": {
+      "name": "Release Preflight",
+      "previous_version": "1.0.2",
+      "version": "1.0.3",
+      "entrypoint": "scripts/preflight.py",
+      "archive": "release-preflight-v1.0.3.zip",
+      "verification": "22 CLI test methods"
+    },
+    "creator-video-qa": {
+      "name": "Creator Video QA",
+      "previous_version": "1.0.2",
+      "version": "1.0.3",
+      "entrypoint": "scripts/video_qa.py",
+      "archive": "creator-video-qa-v1.0.3.zip",
+      "verification": "13 smoke test methods (FFmpeg required)"
+    },
+    "subtitle-timing-qa": {
+      "name": "Subtitle Timing QA",
+      "previous_version": "1.1.0",
+      "version": "1.1.1",
+      "entrypoint": "scripts/subtitle_qa.py",
+      "archive": "subtitle-timing-qa-v1.1.1.zip",
+      "verification": "30 ASS + 14 independent CLI methods; 15 SRT groups and adversarial/linear-markup regressions"
+    },
+    "delivery-manifest": {
+      "name": "Delivery Manifest",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "scripts/delivery_manifest.py",
+      "archive": "delivery-manifest-v1.0.1.zip",
+      "verification": "28 test methods (27 CLI + bounded-growth regression)"
+    },
+    "chaptercraft": {
+      "name": "Chaptercraft",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "scripts/chaptercraft.py",
+      "archive": "chaptercraft-v1.0.1.zip",
+      "verification": "30 CLI test methods"
+    },
+    "config-contract-guard": {
+      "name": "Config Contract Guard",
+      "previous_version": "1.0.1",
+      "version": "1.0.2",
+      "entrypoint": "scripts/config_contract_guard.py",
+      "archive": "config-contract-guard-v1.0.2.zip",
+      "verification": "28 CLI test methods"
+    },
+    "api-snapshot-diff": {
+      "name": "API Snapshot Diff",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "scripts/api_snapshot_diff.py",
+      "archive": "api-snapshot-diff-v1.0.1.zip",
+      "verification": "32 CLI test methods"
+    },
+    "ledger-lens": {
+      "name": "Ledger Lens",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "ledger_lens.py",
+      "archive": "ledger-lens-v1.0.1.zip",
+      "verification": "15 CLI methods + 15 Web differential/core methods; Chromium browser tests"
+    },
+    "import-gate": {
+      "name": "Import Gate",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "import_gate.py",
+      "archive": "import-gate-v1.0.1.zip",
+      "verification": "23 CLI test methods"
+    },
+    "ledger-lens-web": {
+      "name": "Ledger Lens Web",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "index.html",
+      "archive": "ledger-lens-web-v1.0.1.zip",
+      "verification": "15 differential/core methods and Chromium actual browser integration at 390/768/1440 widths"
+    },
+    "progress-board": {
+      "name": "Progress Board",
+      "previous_version": "1.0.0",
+      "version": "1.0.1",
+      "entrypoint": "index.html",
+      "archive": "progress-board-v1.0.1.zip",
+      "verification": "Node core suite + Chromium actual browser integration at 320/390/1280 widths; 500-task Gantt bound"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "delivery-manifest",
+  "name": "Delivery Manifest",
+  "version": "1.0.1",
+  "previous_version": "1.0.0",
+  "entrypoint": "scripts/delivery_manifest.py",
+  "license": "MIT",
+  "archive": "delivery-manifest-v1.0.1.zip",
+  "verification": "28 test methods (27 CLI + bounded-growth regression)",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

@@ -1,7 +1,7 @@
 # Ledger Lens Web
 **Reconcile two transaction CSV exports in your browser. No install, account, uploads or third-party runtime dependencies.**
 
-Shiko Works · Browser edition v1.0.0 · MIT · Vietnamese-first UI
+Shiko Works · Browser edition v1.0.1 · MIT · Vietnamese-first UI
 
 ## Run it
 
@@ -37,9 +37,12 @@ No XLSX, bank access, fuzzy matching, split-payment matching, automatic record m
 
 ## Verification
 
-- Node 18+ and Python 3.9+ for independent tests: `node --test tests/core.test.cjs`. Included Python oracle `tests/oracle/ledger_lens.py` is the original CLI from Ledger Lens v1.0.0. Override with env var LEDGER_CLI to compare a different authorized copy.
+- Node 18+ and Python 3.9+ for independent tests: `node --test tests/core.test.cjs`. Included Python oracle `tests/oracle/ledger_lens.py` is the synchronized CLI from Ledger Lens v1.0.1. Override with env var LEDGER_CLI to compare a different authorized copy.
 - `node tests/benchmark.cjs` uses only synthetic records, and reports measured runtime (not a user-device promise).
 - Optional browser integration test: requires already-installed Playwright and Chromium: `node tests/browser.test.cjs` or set CHROMIUM to an existing Chromium binary path. It opens only the local file and synthetic fixture files, creates diagnostic screenshots and temporary test files, and checks that no HTTP(S) requests occur.
-- At package preparation, Node unit/differential tests were run successfully. The local Chromium launch was blocked because the cloud environment's wrapper points to a missing executable. The browser UI script is included for actual independent preview testing, not claimed as passed. See TEST-RESULTS.md and MANUAL-BROWSER-CHECKLIST.md.
+- Audit candidate (2027-01-02): 15/15 Node unit/differential tests and actual Chromium 158 browser integration passed across 390/768/1440 widths, including same-file selection and reselecting a changed file. See TEST-RESULTS.md for current verification and explicitly labeled historical runs. Windows/macOS remain unverified.
 
 The browser edition is a no-install interface to the existing Ledger Lens product, not an additional separate product for sales counting.
+
+### Audit safeguard
+The browser cannot inspect local file paths. If both selections share the same filename, byte size, modified timestamp and decoded content, Run is disabled. Pick independent exports; if they genuinely are independent but identical, rename one file to distinguish them. This is a conservative identity heuristic, not filesystem identity verification.

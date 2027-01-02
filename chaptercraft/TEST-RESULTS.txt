@@ -1,3 +1,13 @@
+# Current verification — Chaptercraft v1.0.1
+
+Linux x86-64; Python 3.12.16, FFmpeg 7.1.6 and Node 24.24.0 / Chromium as required by the tool. Synthetic offline fixtures.
+
+- 30 CLI test methods.
+- Real CLI malformed headers/timestamps/ordering and quoting, 10-second end gap, zero-width-only title rejected, Vietnamese/joined emoji and escaped quotes preserved.
+- Windows/macOS and agent-runtime installation are not yet verified. No public deployment or test of production customer data is claimed.
+
+## Historical evidence (previous release, not current status)
+
 chaptercraft 1.0.0 — VERIFIED TEST RUN
 Python: 3.12.16
 Platform: Linux x86_64

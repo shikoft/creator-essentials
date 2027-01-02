@@ -3,7 +3,7 @@ name: frontend-form-qa
 description: Builds deterministic positive, negative and boundary cases from an explicit local form-validation contract, then guides verification of frontend forms and server/API validation. Use for form regressions, required fields, lengths, numeric ranges, enums, dates, payload types and client/server disagreements. Does not generate arbitrary penetration tests or claim browser testing from fixture generation alone.
 license: MIT
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Frontend Form QA
@@ -42,3 +42,5 @@ Use the project's existing test tools and follow the framework's local test conv
 - Add cases manually for dependency/cross-field rules, trimming/coercion, masks, normalization/length units, exclusive bounds, decimal scale/step/rounding, date-time/timezone/locale, authorization, uniqueness, persistence and business-specific state changes when relevant. These are outside the generator's supported contract.
 
 Compare intended contract, actual client and actual server results. If tools/environment are unavailable, provide prepared fixtures and name the missing verification; do not describe them as executed. Report which case IDs passed/failed, actual evidence, minimal reproduction and remaining gaps. Apply changes only within the requested scope, re-run relevant regression tests before claiming success.
+
+Decimal bounds must be finite and round-trip through the generator's binary64 representation to the same shortest decimal value. If a contract needs more precision, document that limitation and use exact-decimal application tests instead of weakening the contract. Enum strings must not include lone surrogate code units.

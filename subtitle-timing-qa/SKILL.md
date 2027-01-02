@@ -3,7 +3,7 @@ name: subtitle-timing-qa
 description: Inspect explicit local UTF-8 SRT and ASS subtitle files for timing errors, overlaps and unusual gaps before muxing; estimate SRT reading speed and optionally shift SRT timestamps into a new file. Use for subtitle timing preflight, not rendered layout, transcription, translation, or audio synchronization.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Subtitle Timing QA
@@ -42,3 +42,5 @@ The script accepts UTF-8, including a BOM, with common CRLF/LF line endings; inp
 Identify which files were checked, cue counts, errors and warnings by type, and relevant cue positions. If an audit finds structural errors, explain the first actionable issue and request the relevant correction before performing a shift. If all requested checks pass, say exactly what was checked and what remains unverified. For a shift, confirm that the original is unchanged, the new file exists, the cue order/content and durations are preserved, and report the actual applied offset. Never imply subtitle-to-audio timing was verified without listening or comparing against the audio.
 
 Use only authorized local subtitle files. Keep dialogue content private; JSON includes file paths, counts, cue positions and diagnostic messages; ASS additionally includes line numbers and Layer/Style identifiers. It does not include the subtitle dialogue. Treat identifiers as private metadata. Do not send the source subtitles elsewhere or overwrite an original.
+
+SRT v1.1.1: maximum 100,000 cues; beyond the limit a partial report is not a pass. Issue counts include all inspected cues, but up to 10,000 individual details are retained (prioritizing structural errors); report issues_omitted rather than claiming a full issue listing. Split extremely long sources only into separate authorized test copies; never overwrite originals.

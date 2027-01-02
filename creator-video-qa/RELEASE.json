@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "creator-video-qa",
+  "name": "Creator Video QA",
+  "version": "1.0.3",
+  "previous_version": "1.0.2",
+  "entrypoint": "scripts/video_qa.py",
+  "license": "MIT",
+  "archive": "creator-video-qa-v1.0.3.zip",
+  "verification": "13 smoke test methods (FFmpeg required)",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

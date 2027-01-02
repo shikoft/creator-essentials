@@ -1,6 +1,9 @@
 ---
 name: api-snapshot-diff
 description: Compare two local JSON API response snapshots for shape or scalar-value regression using redacted deterministic reports and explicit ignore pointers. Use for captured fixture drift and regression gates, not for live API testing.
+license: MIT
+metadata:
+  version: "1.0.1"
 ---
 
 # API Snapshot Diff

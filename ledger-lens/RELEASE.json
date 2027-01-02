@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "ledger-lens",
+  "name": "Ledger Lens",
+  "version": "1.0.1",
+  "previous_version": "1.0.0",
+  "entrypoint": "ledger_lens.py",
+  "license": "MIT",
+  "archive": "ledger-lens-v1.0.1.zip",
+  "verification": "15 CLI methods + 15 Web differential/core methods; Chromium browser tests",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

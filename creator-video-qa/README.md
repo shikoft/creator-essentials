@@ -1,4 +1,4 @@
-# Creator Video QA v1.0.2
+# Creator Video QA v1.0.3
 
 Free, offline export checks for Codex, other coding agents, and creators. A single Python helper combines FFmpeg measurements, full decoding, freeze/silence review hints and unlabeled representative images. It never modifies or uploads the input video.
 
@@ -88,7 +88,7 @@ The report uses `review_hints`, `checked`, `metadata_only` and failure/incomplet
 - Average/nominal FPS metadata is not proof of CFR, frame-level cadence, or zero dropped frames. Container frame count is metadata when available; decode additionally requires nonzero FFmpeg output-frame progress (not a frame-accurate VFR count).
 - Freeze detection uses an image-difference threshold. Intentional still titles, static slides, dark shots and subtle animation can be flagged. A final segment with no emitted end is marked as an estimate when video stream duration is known, otherwise open-ended.
 - Silence is a signal-level threshold, not a loudness, clipping, dialogue quality, beat-sync or lip-sync test. Intended pauses and dynamic sound design can be flagged. Encoded audio padding may extend a measured endpoint slightly.
-- Filter times are relative to each selected stream's first decoded timestamp. Frame sampling is based on approximate seek locations, can miss brief glitches and deliberately omits timestamp overlays.
+- Filter times are relative to each selected stream's first decoded timestamp. Frame sampling is based on approximate seek locations, can miss brief glitches and deliberately omits timestamp overlays. If duration metadata is missing, a first-frame fallback is marked partial (exit 2) when more than one sample was requested.
 - Actual playback/listening and visual review remain essential. The tool cannot validate content rights, correctness of narration, platform approval, or audience performance.
 - Tested with Python 3.12 and FFmpeg 7.1 on Linux. Code uses standard-library paths and subprocess arguments designed for Windows/macOS/Linux; physical Windows and macOS runs have not yet been verified.
 
@@ -99,3 +99,9 @@ Run `python tests/smoke.py` to generate temporary synthetic test videos and exer
 ## License and support
 
 MIT license. Free for personal and commercial use, modification, and distribution while retaining the license notice. No watermark or paid dependencies. Useful feedback and voluntary support are welcome, but never required to use the free version. No donation or account is required.
+
+## Patch release changes
+
+Mark incomplete sampling honestly when duration metadata is missing, escape literal percent in output folders, and keep legacy-codepage output safe with Unicode paths.
+
+Current verification: [TEST-RESULTS.md](TEST-RESULTS.md).

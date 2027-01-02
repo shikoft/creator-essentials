@@ -1,6 +1,6 @@
 {
   "tool": "Ledger Lens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scale": 2,
   "date_window_days": 0,
   "raw_keys_in_report": false,

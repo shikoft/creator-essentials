@@ -1,7 +1,7 @@
 # Import Gate
 **Catch bad records, existing-key collisions and risky spreadsheet prefixes BEFORE a bulk CSV import.**
 
-Shiko Works · v1.0.0 · offline Python 3.9+ · no packages, accounts or API keys
+Shiko Works · v1.0.1 · offline Python 3.9+ · no packages, accounts or API keys
 
 A preflight gate for importing CRM contacts, inventory, account tables or migration records. Define the destination's field contract in JSON, optionally export existing keys, then get a privacy-conscious report of which incoming records need review. The original CSV is never transformed or uploaded.
 
@@ -54,13 +54,21 @@ Set `--delimiter` or `--existing-delimiter` to comma (default), semicolon or tab
 ## Report
 
 - `quarantine_record_numbers`: records failing one or more checks; manually review the rows in the original file.
-- `issues`: codes, field names, logical record numbers including header as record 1; raw field values and key values omitted deliberately.
+- `issues`: codes, field names, logical record numbers including header as record 1; raw field values and key values omitted deliberately. Up to the first 10,000 individual issue entries (and at most 1 Mi-character cumulative field names) are reported; `issues_truncated` indicates more, while issue counts and ALL quarantined record numbers remain exact.
 - `eligible_record_count`: records that pass these local rules, NOT records guaranteed to import successfully.
 - Exit 0 clean, 1 review, 2 invalid input/configuration/output. A malformed file or untrustworthy existing-key list produces no eligibility claim.
 - Formula risk is deliberately conservative: text beginning with =, +, -, @, common fullwidth equivalents, or leading tab/line-break after spaces is flagged. Signed numeric values are accepted only when a number is valid and no leading tab/line break is present. This is a risk heuristic, not a complete spreadsheet security guarantee. Keep reports as JSON and do not open untrusted input in spreadsheet software before isolating risk.
 
 ## Limitations
 
-UTF-8/UTF-8 BOM. Inputs <=64 MiB and <=100,000 logical records; <=500 columns. JSON schema <=1 MB. Python CSV strict mode; no XLSX parser, destination API, recursive JSON fields, timezone parsing, email verification, business-specific constraints, fuzzy duplicates or Unicode normalization. Existing-key export freshness matters, as do destination collation and restrictions; validate against destination separately. JSON report contains fields and row references and may still be sensitive; keep it local.
+UTF-8/UTF-8 BOM. Inputs <=64 MiB and <=100,000 logical records; <=500 columns. JSON schema <=1 MB. Python CSV strict mode plus explicit rejection of quotes inside unquoted fields; no XLSX parser, destination API, recursive JSON fields, timezone parsing, email verification, business-specific constraints, fuzzy duplicates or Unicode normalization. Existing-key export freshness matters, as do destination collation and restrictions; validate against destination separately. JSON report contains fields and row references and may still be sensitive; keep it local.
 
 Verified on Python Linux only as documented in TEST-RESULTS.md; no actual CRM was accessed and Windows/macOS have not been tested.
+
+## Installed version
+
+Run `python import_gate.py --version` from this skill folder.
+
+## Patch release changes
+
+Stream valid incoming rows, bound retained issue detail, and reject malformed and invalid input without misleading eligibility reports. Email-shape checking is linear on long near misses; enum membership uses a validated set.

@@ -1,7 +1,7 @@
 # Ledger Lens
 **Trace the difference between two transaction exports without guessing which records match.**
 
-Shiko Works · v1.0.0 · offline Python 3.9+ · no packages, accounts or API keys
+Shiko Works · v1.0.1 · offline Python 3.9+ · no packages, accounts or API keys
 
 Use it for an internal ledger vs. bank export, a shop's invoices vs. a payment export, or any two CSV tables with a shared transaction reference. The output separates exact matches, amount errors, date errors, missing records, and duplicate-key ambiguities. It also proves that every signed minor unit of the total difference is accounted for by those groups.
 
@@ -56,3 +56,11 @@ Exit 0 = all groups matched; 1 = report with exceptions; 2 = invalid input/confi
 UTF-8/UTF-8 BOM, ≤64 MiB per CSV, ≤100,000 records per side; both must contain at least one row. No XLSX parser, currency conversion, fuzzy matching, split/partial-payment allocation, accounting balance verification or bank integration. It does not infer whether a missing or duplicate group is a valid transaction, payment in transit, fraud or error. Review source evidence before modifying accounting records. Input must have standard delimited CSV syntax. Reports are JSON, not spreadsheet formulas; do not paste raw strings into spreadsheet programs without validating them.
 
 Verified on Python Linux only as documented in TEST-RESULTS.md; Windows/macOS instructions are expected to be portable but were not tested on those systems.
+
+## Installed version
+
+Run `python ledger_lens.py --version` from this skill folder.
+
+## Patch release changes
+
+Reject malformed CSV on both CLI and Web; keep same-file input warnings, clear stale selected-file state, and align the Web oracle with the current CLI.

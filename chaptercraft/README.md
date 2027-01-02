@@ -1,4 +1,4 @@
-# Chaptercraft 1.0.0
+# Chaptercraft 1.0.1
 
 **An offline preflight for video chapters.** Take your marker notes out of a spreadsheet and turn them into chapter text. Catch wrong order, duplicate/short gaps, a missing start at zero, and the often-forgotten final chapter that runs into the end of the export. No account, network, dependencies, or paid service.
 
@@ -32,7 +32,7 @@ Exit 0 = valid structural checks; exit 1 = invalid or unreadable input. Invalid 
 
 ## Input and edge cases
 
-CSV must have exactly `start,title` (or reversed order), UTF-8 optionally with BOM. Quote commas. Blank, malformed and multiline titles fail. Supported timestamps are decimal seconds, M:SS, H:MM:SS and optional 1–3 decimal digits. No SMPTE frame codes/drop-frame conversion, and no reconciling multiple video timelines. Leading/trailing title whitespace is removed; titles otherwise remain intact. Input limited to 8 MiB and 10,000 rows.
+CSV must have exactly `start,title` (or reversed order), UTF-8 optionally with BOM. Quote commas and literal quotes (double each interior quote inside a quoted field); stray quotes in unquoted fields are invalid. Blank, formatting-only/zero-width, malformed and multiline titles fail. Joiners and variation selectors in otherwise visible titles are preserved. Supported timestamps are decimal seconds, M:SS, H:MM:SS and optional 1–3 decimal digits. No SMPTE frame codes/drop-frame conversion, and no reconciling multiple video timelines. Leading/trailing title whitespace is removed; titles otherwise remain intact. Input limited to 8 MiB and 10,000 rows.
 
 YouTube-style timestamps are whole seconds. Default: reject fractional chapter starts. If you have edit markers such as 30.125 seconds and explicitly prefer the preceding second, add `--fractional floor`. It reports each discarded millisecond and validates the resulting gaps. The first source marker must be exactly zero even when flooring. Fractional durations are supported.
 
@@ -47,3 +47,13 @@ python -m unittest discover -s tests -v
 ```
 
 All tests invoke the real CLI on synthetic fixtures. No downloads or client files.
+
+## Installed version
+
+Run `python scripts/chaptercraft.py --version` from this skill folder.
+
+## Patch release changes
+
+Reject formatting-only and zero-width-only chapter titles without altering joined emoji or Vietnamese text.
+
+Current verification: [TEST-RESULTS.txt](TEST-RESULTS.txt).

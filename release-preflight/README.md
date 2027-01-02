@@ -1,4 +1,4 @@
-# Release Preflight v1.0.2
+# Release Preflight v1.0.3
 Free, MIT-licensed offline repository hygiene scanner. Requires Python 3.9+ and Git. No downloads or project code execution.
 ```sh
 python scripts/preflight.py --root "/absolute/path/to/repo"
@@ -15,3 +15,13 @@ The report now includes `index_byte_match`: the number of eligible regular files
 Normal Git repository with local metadata (.git directory); rejects linked/separate worktrees, metadata symlinks and config includes; Git reads its local metadata, but scanner does not scan metadata content. Current working-tree regular tracked files, not staged Git blobs/history, ignored/untracked files, submodules, binary or unsupported text encodings. Skipped bytes and counts explicitly reported; per-file or total budget truncation and path replacements => incomplete. Heuristic secret pattern misses are possible (encoded/split/new formats); LFS pointer flagged for manual review, actual LFS object and archive content not inspected. README/license presence/nonblank does not verify actual licensing; test presence doesn't mean tests pass. Standalone scanner invokes only Git rev-parse/ls-files (no hooks/filters by design, no network or project code). Use stationary checkout. Do not treat a clean report as a security guarantee.
 Defaults 10 MiB large file, 1 MiB per-file content, 64 MiB total content.
 References: https://agentskills.io/specification ; https://code.claude.com/docs/en/skills ; https://antigravity.google/docs/skills/
+
+## Installed version
+
+Run `python scripts/preflight.py --version` from this skill folder.
+
+## Patch release changes
+
+Correct redacted credential line numbers, reject cyclic root symlinks with structured errors, detect ordinary file replacement/change while reading, and bound credential-shape scanning on long whitespace near misses.
+
+Current verification: [TEST-RESULTS.md](TEST-RESULTS.md).

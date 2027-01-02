@@ -42,7 +42,7 @@ def digest_file(path):
     before = path.lstat()
     if not stat.S_ISREG(before.st_mode):
         raise Problem(f"not a regular file: {path.name!r}")
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     h = hashlib.sha256()
     count = 0
@@ -51,10 +51,14 @@ def digest_file(path):
         if not stat.S_ISREG(opened.st_mode) or file_snapshot(opened) != file_snapshot(before):
             raise Problem(f"file changed while opening: {path.name!r}")
         while True:
-            block = f.read(1024 * 1024)
+            # Do not chase a file that is being appended to. Read no more
+            # than its original size plus one byte (the growth sentinel).
+            block = f.read(min(1024 * 1024, before.st_size - count + 1))
             if not block:
                 break
             count += len(block)
+            if count > before.st_size:
+                raise Problem(f"file grew while hashing: {path.name!r}")
             h.update(block)
         if file_snapshot(opened) != file_snapshot(os.fstat(f.fileno())):
             raise Problem(f"file changed while hashing: {path.name!r}")
@@ -228,6 +232,7 @@ def outside_root(root, output):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="Delivery Manifest 1.0.1")
     subs = parser.add_subparsers(dest="command", required=True)
     create = subs.add_parser("create", help="hash files and write a new JSON manifest")
     create.add_argument("root", type=Path)

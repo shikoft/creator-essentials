@@ -3,7 +3,7 @@ name: release-preflight
 description: Check an explicitly selected Git repository before a source release for potentially sensitive tracked filenames, credential-shaped text, oversized files, and missing basic README, license or test-file evidence. Use for release hygiene, not a comprehensive security audit or deployment.
 license: MIT
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Release preflight

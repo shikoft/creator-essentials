@@ -1,0 +1,12 @@
+{
+  "schema": "shiko.tool-release/v1",
+  "tool": "import-gate",
+  "name": "Import Gate",
+  "version": "1.0.1",
+  "previous_version": "1.0.0",
+  "entrypoint": "import_gate.py",
+  "license": "MIT",
+  "archive": "import-gate-v1.0.1.zip",
+  "verification": "23 CLI test methods",
+  "base_commit": "c8c96407a143b22a34424370b902fdae3e6e690c"
+}

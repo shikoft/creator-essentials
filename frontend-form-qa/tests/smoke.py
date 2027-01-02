@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as d:
     assert by["displayName:length-min"]["payload"]["displayName"]=="xx"
     assert len(by["displayName:length-above"]["payload"]["displayName"])==41
     assert by["displayName:unicode"]["payload"]["displayName"]=="é界🙂"
-    # v1.0.3: explicit emptiness and UTF-16-vs-code-point boundaries.
+    # v1.0.4: explicit emptiness and UTF-16-vs-code-point boundaries.
     for case_id,field,value,rule in [
         ("displayName:empty-string","displayName","","minLength"),
         ("displayName:unicode-length-below","displayName","🙂","minLength"),
@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as d:
         assert c["payload"][field]==value and type(c["payload"][field]) is str
         assert c["expectedContract"]=="reject" and c["expectedErrors"]==[{"field":field,"rule":"type"}]
     canonical=json.dumps(json.loads(EXAMPLE.read_text(encoding="utf-8")),ensure_ascii=True,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
-    assert report["generatorVersion"]=="1.0.3" and report["contractSha256"]==hashlib.sha256(canonical).hexdigest()
+    assert report["generatorVersion"]=="1.0.4" and report["contractSha256"]==hashlib.sha256(canonical).hexdigest()
 
     assert by["theme:not-in-enum"]["expectedErrors"]==[{"field":"theme","rule":"enum"}]
     assert by["startDate:invalid-calendar"]["payload"]["startDate"]=="2025-02-29"

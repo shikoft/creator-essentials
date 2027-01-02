@@ -1,5 +1,6 @@
 """Offline smoke tests using generated colors/tone, no private media required."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -79,10 +80,40 @@ class VideoQA(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(report["checks"]["decode"]["status"], "pass")
 
+    def test_unknown_duration_does_not_claim_requested_samples_complete(self):
+        source = self.root / "live-no-duration.mkv"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(self.silent),
+                        "-c", "copy", "-live", "1", str(source)], check=True, timeout=30)
+        result, _, report = self.invoke(source, "no-duration", "--samples", "6")
+        self.assertIsNone(report["media"]["duration_seconds"])
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(report["checks"]["samples"]["requested_count"], 6)
+        self.assertEqual(report["checks"]["samples"]["attempted_count"], 1)
+        self.assertEqual(report["checks"]["samples"]["status"], "partial")
+        self.assertIn("Duration unavailable", report["checks"]["samples"]["error"])
+
+    def test_percent_pattern_in_output_directory_is_literal(self):
+        result, out, report = self.invoke(self.silent, "valid%02d-folder", "--samples", "2")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(report["checks"]["samples"]["status"], "complete")
+        self.assertEqual(len(report["checks"]["samples"]["frames"]), 2)
+        self.assertGreater((out / "contact-sheet.jpg").stat().st_size, 0)
+
+    def test_unicode_output_with_ascii_console(self):
+        out = self.root / "qa-tiếng-Việt"
+        env = dict(os.environ, PYTHONIOENCODING="ascii")
+        result = subprocess.run([sys.executable, str(SCRIPT), str(self.video), "--out",
+                                str(out), "--metadata-only"], env=env,
+                                capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(b"Traceback", result.stderr)
+        self.assertIn(b"Report directory:", result.stdout)
+        self.assertEqual(json.loads((out/"report.json").read_text(encoding="utf-8"))["status"], "metadata_only")
+
     def test_version(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "--version"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stdout.strip(), "1.0.2")
+        self.assertEqual(result.stdout.strip(), "1.0.3")
 
     def test_missing_input(self):
         result, out, report = self.invoke(self.root / "does-not-exist.mp4", "missing")

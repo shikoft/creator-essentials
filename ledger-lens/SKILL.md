@@ -1,6 +1,9 @@
 ---
 name: ledger-lens
 description: Reconcile two CSV transaction exports using an explicit shared identifier, exact minor-unit amounts and ISO dates; attribute the signed balance difference and identify missing, mismatched or ambiguous duplicate records. Use for keyed local CSV comparisons, not bank connections, fuzzy matching or accounting entry changes.
+license: MIT
+metadata:
+  version: "1.0.1"
 ---
 
 # Ledger Lens

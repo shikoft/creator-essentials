@@ -26,7 +26,9 @@ const {chromium}=require("playwright");
     });
     assert.deepEqual(fonts.loaded,[true,true,true]);
     assert.match(fonts.root,/Be Vietnam Pro/);assert.match(fonts.heading,/Be Vietnam Pro/);
-    assert.equal(fonts.tracking,"0px");
+    // Chromium versions may serialize computed zero spacing as normal.
+    assert.match(fonts.tracking,/^(?:0px|normal)$/);
+    assert.match(fs.readFileSync(path.join(site,"src/style.css"),"utf8"),/h1\{[^}]*letter-spacing:0(?:;|})/);
     assert.equal(await page.locator("#run").isDisabled(),true);
     await page.screenshot({path:path.join(site,"preview-start.png"),fullPage:true});
     // Actual keyboard activation of local demo.
@@ -67,6 +69,16 @@ const {chromium}=require("playwright");
     assert.equal(fs.readFileSync(ap,"utf-8"),a);assert.equal(fs.readFileSync(bp,"utf-8"),b);
     // Any setting change invalidates stale displayed result.
     await page.locator("#include-keys").uncheck();assert.equal(await page.locator("#results").isHidden(),true);
+    // Same physical input selected twice must never look like a reconciliation of independent exports.
+    await page.locator("#reset").click();
+    const twin=path.join(dir,"same.csv");fs.writeFileSync(twin,"reference,amount,date\nK,1,2026-01-01\n");
+    await page.locator("#left-file").setInputFiles(twin);await waitText("#left-note","1 bản ghi");
+    await page.locator("#right-file").setInputFiles(twin);await waitText("#right-note","1 bản ghi");
+    assert.equal(await page.locator("#run").isDisabled(),true);
+    assert.match(await page.locator("#run-note").textContent(),/Hai file có cùng tên/);
+    const renamed=path.join(dir,"different-export.csv");fs.copyFileSync(twin,renamed);
+    await page.locator("#right-file").setInputFiles(renamed);await page.waitForFunction(()=>!document.querySelector("#run").disabled);
+    await page.locator("#run").click();await waitText("#status-title","Tất cả nhóm khớp");
     // Invalid input = explicit blocked and no partial totals.
     const bad=path.join(dir,"bad.csv");fs.writeFileSync(bad,"reference,amount,date\nA,1.001,2026-01-01\n");
     await page.locator("#reset").click();await page.locator("#left-file").setInputFiles(bad);await waitText("#left-note","1 bản ghi");

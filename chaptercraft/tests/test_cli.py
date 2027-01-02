@@ -104,6 +104,14 @@ class ChapterTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.put([("0","A"),("10",title),("20","C")])
                 self.assertTrue(any("control" in e for e in self.cli(code=1)["errors"]))
+    def test_formatting_only_title_rejected_but_joined_unicode_preserved(self):
+        for invisible in ("\u200b", "\u2060", "\ufeff", "\u200d", "\uFE0F"):
+            with self.subTest(invisible=repr(invisible)):
+                self.put([("0", invisible), ("10","B"), ("20","C")])
+                self.assertTrue(any("empty title" in e for e in self.cli(code=1)["errors"]))
+        title = "👩\u200d💻 Tiếng Việt"
+        self.put([("0", title), ("10","B"), ("20","C")])
+        self.assertEqual(self.cli()["chapters"][0]["title"],title)
     def test_20_malformed_header(self):
         for header in (("start","title","extra"),("start","start"),("bad","title")):
             self.put([("0","A"),("10","B"),("20","C")],header=header)
@@ -114,6 +122,11 @@ class ChapterTests(unittest.TestCase):
     def test_22_invalid_quoted_csv(self):
         self.path.write_text('start,title\n0,"unclosed\n')
         self.cli(code=1)
+    def test_unquoted_quote_rejected_but_escaped_title_preserved(self):
+        self.path.write_text('start,title\n0,Intro\n10,Some"Title\n20,Ending\n',encoding="utf-8")
+        self.assertTrue(any("quote in unquoted field" in e for e in self.cli(code=1)["errors"]))
+        self.put([("0","Intro"),("10",'Some "Title", with comma'),("20","Ending")])
+        self.assertEqual(self.cli()["chapters"][1]["title"],'Some "Title", with comma')
     def test_23_bad_utf8_and_missing(self):
         self.path.write_bytes(b"start,title\n0,\xff")
         self.cli(code=1)

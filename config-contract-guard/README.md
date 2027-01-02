@@ -1,5 +1,5 @@
 # Config Contract Guard
-**v1.0.1 · Local developer tool · Zero dependencies**
+**v1.0.2 · Local developer tool · Zero dependencies**
 
 Catch deployment configuration drift before your app starts. Compare a version-controlled dotenv example with a local dotenv file. Fail on missing required keys, unexpectedly empty values, or undeclared keys. No literal value or malformed input text is printed.
 
@@ -72,4 +72,10 @@ The tool reads only the two specified files; it does not examine process environ
 python -m unittest discover -s tests -v
 ```
 
-25 black-box CLI tests cover pass/fail/error statuses, missing/optional/extra/empty keys, quotes, BOM/CRLF/Unicode, malformed input, duplicates, deterministic ordering, and value redaction. The suite uses synthetic inputs only.
+28 black-box CLI tests cover pass/fail/error statuses, missing/optional/extra/empty keys, quotes, BOM/CRLF/Unicode, malformed input, duplicates, deterministic ordering, and value redaction. The suite uses synthetic inputs only.
+
+## Patch release changes
+
+Avoid quadratic assignment parsing on long whitespace inputs and preserve value redaction.
+
+Current verification: [TEST-RESULTS.md](TEST-RESULTS.md).

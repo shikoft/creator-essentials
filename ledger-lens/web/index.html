@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JFHwZTOXPuly1KQDolm33Taql64ab3TEBp9KCB0q/+o=' 'sha256-QioY9we9GGaEYOgIQjlnveupwEy020YVh9nwu27XCSc='; style-src 'sha256-M2iuTbiDyESrnYJJCOKi+IcRde+nvrxe6dLjaGi/0n0='; connect-src 'none'; img-src 'none'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+kcggy/vEcexBPydoKU0I+DT3FY8ZFcQ9CxFxgqe430=' 'sha256-4EtrP/PxZqO1W5R7Wo32NpC8PkkmdfRjjOC31Txq2OQ='; style-src 'sha256-7HPM7nFAcNjByfWT2V1GfwmcyLJhNJDhrtuZ9FRpQ/M='; connect-src 'none'; img-src 'none'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f5ef">
 <title>Ledger Lens — Đối soát CSV | Shiko Works</title>
@@ -73,7 +73,7 @@ button{border:0;background:none}
 .file-title h3{font-size:17px;margin:0 0 2px}.file-title p{color:var(--muted);font-size:12px;margin:0}
 .upload{background:#f7f9f4;border:1.5px dashed #b6c9ba;border-radius:10px;padding:13px 14px;margin-bottom:14px}
 .upload label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
-input[type=file]{width:100%;max-width:100%;font-size:12px;color:var(--muted)}
+input[type=file]{width:100%;max-width:100%;font-size:12px;color:transparent}
 input[type=file]::file-selector-button{border:1px solid #90b8a0;background:#fff;border-radius:6px;color:var(--green);font:inherit;font-weight:700;padding:8px 11px;margin-right:9px;cursor:pointer}
 .file-note{margin:8px 0 0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .field{display:flex;flex-direction:column;gap:5px;color:var(--ink);font-weight:700;font-size:12px;min-width:0}
@@ -146,6 +146,26 @@ progress.track::-webkit-progress-value{background:#38846a;border-radius:6px}
 progress.track::-moz-progress-bar{background:#38846a;border-radius:6px}
 progress.track.negative::-webkit-progress-value{background:#b87a40}
 progress.track.negative::-moz-progress-bar{background:#b87a40}
+
+/* Shared Shiko Works UI theme; exact ledger calculation and CSP remain unchanged. */
+:root{--paper:#fbfaf4;--cream:#fff;--ink:#17284e;--muted:#43536e;--line:#c8d1e2;--dark:#17284e;--green:#1d55b8;--mint:#eaf0fc;--warm:#fff2dc;--warm-ink:#76400e;--error:#a12f36;--radius:10px;--shadow:0 3px 0 #e1e6f1}
+body{font-size:16px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline-color:#1756c0}
+.brand-dot{color:#1d55b8}.primary{box-shadow:0 2px 0 #13336f;border-radius:6px}.primary:not(:disabled):hover{background:#164594}
+.quiet,.outline{border-radius:6px;border-color:#c8d1e2;box-shadow:0 2px 0 #dce3f0}
+.quiet:not(:disabled):hover,.outline:hover{background:#eaf0fc;border-color:#1d55b8}
+.upload{background:#f2f5fb;border-color:#8399c5}.toggle{background:#f2f5fb}
+input[type=file]::file-selector-button,select,input[type=number]{border-color:#c8d1e2;border-radius:6px}
+input[type=file]::file-selector-button:hover{background:#eaf0fc;border-color:#1d55b8}
+.stat.emphasis p,.stat.emphasis small{color:#d7e4ff}
+th{background:#eaf0fc;color:#17284e}
+.detail-expanded td,.guide pre{background:#f2f5fb}
+.track,progress.track,progress.track::-webkit-progress-bar{background:#eaf0fc}
+.bar,progress.track::-webkit-progress-value,progress.track::-moz-progress-bar{background:#1d55b8}
+.mini-ledger i{background:#d9e2f2}.mini-ledger .accent{background:#6f97e5}
+.status-banner:not(.review):not(.invalid){border-color:#c8d1e2}
+.field{font-size:14px}.file-note,.toggle small,.run-row p{font-size:12px}
+@media(max-width:680px){button,input,select{font-size:16px}.section-head .outline,.page-row .quiet{font-size:13px}}
 </style>
 </head>
 <body>
@@ -188,7 +208,7 @@ progress.track.negative::-moz-progress-bar{background:#b87a40}
     <div class="input-grid">
       <section class="file-panel" aria-labelledby="left-title">
         <div class="file-title"><span class="circle left-circle" aria-hidden="true">A</span><div><h3 id="left-title">Bảng gốc</h3><p>Sổ bán hàng, sổ kế toán hoặc bảng đối chiếu</p></div></div>
-        <div class="upload"><label for="left-file">Chọn CSV bảng A</label><input type="file" id="left-file" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="left-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
+        <div class="upload"><label for="left-file">Chọn CSV bảng A</label><input type="file" id="left-file" aria-describedby="left-note" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="left-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
         <label class="field">Dấu phân tách<select id="left-delimiter"><option value="comma">Dấu phẩy (,)</option><option value="semicolon">Dấu chấm phẩy (;)</option><option value="tab">Tab</option></select></label>
         <fieldset id="left-mapping" disabled><legend>Ánh xạ cột</legend><div class="mapping-grid">
           <label class="field">Mã giao dịch<select id="left-key"><option value="">Chọn cột</option></select></label>
@@ -199,7 +219,7 @@ progress.track.negative::-moz-progress-bar{background:#b87a40}
       </section>
       <section class="file-panel" aria-labelledby="right-title">
         <div class="file-title"><span class="circle right-circle" aria-hidden="true">B</span><div><h3 id="right-title">Bảng đối chiếu</h3><p>Báo cáo thanh toán hoặc bảng giao dịch thứ hai</p></div></div>
-        <div class="upload"><label for="right-file">Chọn CSV bảng B</label><input type="file" id="right-file" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="right-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
+        <div class="upload"><label for="right-file">Chọn CSV bảng B</label><input type="file" id="right-file" aria-describedby="right-note" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"><p class="file-note" id="right-note" aria-live="polite">Chưa chọn file. Tối đa 16 MiB.</p></div>
         <label class="field">Dấu phân tách<select id="right-delimiter"><option value="comma">Dấu phẩy (,)</option><option value="semicolon">Dấu chấm phẩy (;)</option><option value="tab">Tab</option></select></label>
         <fieldset id="right-mapping" disabled><legend>Ánh xạ cột</legend><div class="mapping-grid">
           <label class="field">Mã giao dịch<select id="right-key"><option value="">Chọn cột</option></select></label>
@@ -264,7 +284,7 @@ INV-002,250.00,2026-12-02</pre></div>
     </div>
   </section>
 </main>
-<footer><div class="wrap footer"><div><strong>shiko<span class="brand-dot">.</span>works</strong><p>Ledger Lens · v1.0.0 · MIT</p></div><p>Không tài khoản. Không thư viện bên thứ ba. Không theo dõi.</p><a href="/support/">Ủng hộ tùy tâm</a><a href="/free/">Thư viện công cụ</a></div></footer>
+<footer><div class="wrap footer"><div><strong>shiko<span class="brand-dot">.</span>works</strong><p>Ledger Lens · v1.0.1 · MIT</p></div><p>Không tài khoản. Không thư viện bên thứ ba. Không theo dõi.</p><a href="/support/">Ủng hộ tùy tâm</a><a href="/free/">Thư viện công cụ</a></div></footer>
 <script>/* Ledger Lens Web — deterministic local reconciliation. MIT, Shiko Works 2026. */
 (function(root, factory) {
   "use strict";
@@ -273,7 +293,7 @@ INV-002,250.00,2026-12-02</pre></div>
   else root.LedgerLens = api;
 }(typeof globalThis !== "undefined" ? globalThis : this, function() {
   "use strict";
-  const VERSION = "1.0.0";
+  const VERSION = "1.0.1";
   const LIMITS = Object.freeze({ maxBytes: 16 * 1024 * 1024, maxRows: 100000, maxCols: 500, maxCell: 1000000 });
   const DELIMITERS = Object.freeze({ comma: ",", semicolon: ";", tab: "\t" });
   const NUM = /^[+-]?[0-9]{1,18}(?:\.[0-9]{1,6})?$/;
@@ -292,12 +312,13 @@ INV-002,250.00,2026-12-02</pre></div>
     return /[\u0000-\u001f\u007f]/.test(text);
   }
   function compareUnicode(a, b) {
-    const x = Array.from(a), y = Array.from(b);
-    for (let i=0;i<Math.min(x.length,y.length);i++) {
-      const delta=x[i].codePointAt(0)-y[i].codePointAt(0);
-      if(delta) return delta;
+    let i=0,j=0;
+    while(i<a.length&&j<b.length) {
+      const x=a.codePointAt(i),y=b.codePointAt(j);
+      if(x!==y) return x-y;
+      const step=x>0xffff?2:1; i+=step;j+=step;
     }
-    return x.length-y.length;
+    return a.length-i-(b.length-j);
   }
   function decodeUTF8(buffer) {
     if (buffer.byteLength > LIMITS.maxBytes) fail("input_exceeds_16_mib");
@@ -417,7 +438,9 @@ INV-002,250.00,2026-12-02</pre></div>
   }
 
   function reconcileRows(left,right,dateWindow,includeKeys=false) {
-    const l=index(left),r=index(right),keys=Array.from(new Set([...l.keys(),...r.keys()])).sort(compareUnicode);
+    const l=index(left),r=index(right),keys=Array.from(new Set([...l.keys(),...r.keys()]));
+    // Native sort is code-point equivalent for BMP-only strings; retain explicit comparator for surrogate pairs.
+    if(keys.some(k=>/[\ud800-\udfff]/.test(k))) keys.sort(compareUnicode);else keys.sort();
     const counts={}, contributions={}, groups=[];
     for(const key of keys) {
       const a=l.get(key)||[],b=r.get(key)||[];
@@ -521,11 +544,17 @@ INV-002,250.00,2026-12-02</pre></div>
     const raw=el("date-window").value;
     return raw!==""?Number(raw):NaN;
   }
+  function likelySameFile(){
+    const a=sides.left,b=sides.right;
+    return !!(a.file&&b.file&&a.text!==null&&a.text===b.text&&a.file.name===b.file.name&&
+      a.file.size===b.file.size&&a.file.lastModified===b.file.lastModified);
+  }
   function syncRun(){
     const valid=validMapping("left")&&validMapping("right")&&Number.isInteger(dayWindow())&&dayWindow()>=0&&dayWindow()<=366;
-    el("run").disabled=!valid;
+    el("run").disabled=!valid||likelySameFile();
     if(!validMapping("left")||!validMapping("right")) text("run-note","Chọn đủ hai bảng và 3 cột khác nhau mỗi bảng.");
     else if(!valid) text("run-note","Nhập giới hạn lệch ngày hợp lệ từ 0 đến 366.");
+    else if(likelySameFile()) text("run-note","Hai file có cùng tên, thời gian sửa và nội dung. Chọn hai bản xuất khác nhau; nếu là hai bản xuất độc lập, đổi tên một file để phân biệt.");
     else text("run-note","Sẵn sàng đối soát cục bộ. Không thay đổi file gốc.");
   }
   function option(value,label=value){
@@ -731,7 +760,13 @@ INV-002,250.00,2026-12-02</pre></div>
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   for(const side of ["left","right"]){
-    el(side+"-file").addEventListener("change",e=>{loadFile(side,e.target.files[0]);});
+    el(side+"-file").addEventListener("change",e=>{
+      const selected=e.target.files[0];
+      // Clear the chooser after capturing its File: Chrome otherwise suppresses
+      // change when the user chooses the same path after editing its contents.
+      e.target.value="";
+      if(selected)loadFile(side,selected);
+    });
     el(side+"-delimiter").addEventListener("change",()=>{parseSide(side);});
     for(const k of ["key","amount","date"])el(side+"-"+k).addEventListener("change",()=>{clearReport();syncRun();});
   }

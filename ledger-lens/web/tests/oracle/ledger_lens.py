@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 MAX_SIZE = 64 * 1024 * 1024
 MAX_ROWS = 100_000
 NUM = re.compile(r"[+-]?[0-9]{1,18}(?:\.[0-9]{1,6})?")
@@ -39,6 +39,28 @@ def iso_date(text):
     except ValueError:
         raise Invalid("invalid_date") from None
 
+def strict_csv_lines(lines, sep):
+    """Reject a quote starting inside an unquoted field.
+    Python csv.reader(strict=True) otherwise silently accepts this malformed CSV.
+    Track quoted fields over physical lines and preserve valid escaped quotes.
+    """
+    quoted = False
+    for line in lines:
+        pos = line.find('"')
+        while pos != -1:
+            if quoted:
+                if line[pos + 1:pos + 2] == '"':
+                    pos = line.find('"', pos + 2)
+                    continue
+                quoted = False
+            elif pos == 0 or line[pos - 1] == sep:
+                quoted = True
+            else:
+                raise csv.Error("quote in unquoted field")
+            pos = line.find('"', pos + 1)
+        yield line
+
+
 def read_csv(path, cols, sep, scale):
     if not path.is_file():
         raise Invalid("not_a_regular_file")
@@ -47,7 +69,7 @@ def read_csv(path, cols, sep, scale):
     rows, errors = [], []
     csv.field_size_limit(1_000_000)
     with path.open("r", encoding="utf-8-sig", newline="") as f:
-        reader = csv.reader(f, delimiter=sep, strict=True)
+        reader = csv.reader(strict_csv_lines(f, sep), delimiter=sep, strict=True)
         header = next(reader, None)
         if not header or any(not x.strip() or x != x.strip() or "\x00" in x for x in header):
             raise Invalid("invalid_header")

@@ -6,7 +6,7 @@
   else root.LedgerLens = api;
 }(typeof globalThis !== "undefined" ? globalThis : this, function() {
   "use strict";
-  const VERSION = "1.0.0";
+  const VERSION = "1.0.1";
   const LIMITS = Object.freeze({ maxBytes: 16 * 1024 * 1024, maxRows: 100000, maxCols: 500, maxCell: 1000000 });
   const DELIMITERS = Object.freeze({ comma: ",", semicolon: ";", tab: "\t" });
   const NUM = /^[+-]?[0-9]{1,18}(?:\.[0-9]{1,6})?$/;
@@ -25,12 +25,13 @@
     return /[\u0000-\u001f\u007f]/.test(text);
   }
   function compareUnicode(a, b) {
-    const x = Array.from(a), y = Array.from(b);
-    for (let i=0;i<Math.min(x.length,y.length);i++) {
-      const delta=x[i].codePointAt(0)-y[i].codePointAt(0);
-      if(delta) return delta;
+    let i=0,j=0;
+    while(i<a.length&&j<b.length) {
+      const x=a.codePointAt(i),y=b.codePointAt(j);
+      if(x!==y) return x-y;
+      const step=x>0xffff?2:1; i+=step;j+=step;
     }
-    return x.length-y.length;
+    return a.length-i-(b.length-j);
   }
   function decodeUTF8(buffer) {
     if (buffer.byteLength > LIMITS.maxBytes) fail("input_exceeds_16_mib");
@@ -150,7 +151,9 @@
   }
 
   function reconcileRows(left,right,dateWindow,includeKeys=false) {
-    const l=index(left),r=index(right),keys=Array.from(new Set([...l.keys(),...r.keys()])).sort(compareUnicode);
+    const l=index(left),r=index(right),keys=Array.from(new Set([...l.keys(),...r.keys()]));
+    // Native sort is code-point equivalent for BMP-only strings; retain explicit comparator for surrogate pairs.
+    if(keys.some(k=>/[\ud800-\udfff]/.test(k))) keys.sort(compareUnicode);else keys.sort();
     const counts={}, contributions={}, groups=[];
     for(const key of keys) {
       const a=l.get(key)||[],b=r.get(key)||[];
